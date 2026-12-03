@@ -1200,6 +1200,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#part-07-publish-on-github" id="toc-part-07-publish-on-github" class="nav-link" data-scroll-target="#part-07-publish-on-github">Part 07: Publish on GitHub</a></li>
   <li><a href="#part-08-fork-based-collaboration" id="toc-part-08-fork-based-collaboration" class="nav-link" data-scroll-target="#part-08-fork-based-collaboration">Part 08: Fork-based collaboration</a></li>
   <li><a href="#part-09-applying-git-to-ai-assisted-projects" id="toc-part-09-applying-git-to-ai-assisted-projects" class="nav-link" data-scroll-target="#part-09-applying-git-to-ai-assisted-projects">Part 09: Applying Git to AI-assisted projects</a></li>
+  <li><a href="#part-10-worktrees-and-parallel-ai-agents" id="toc-part-10-worktrees-and-parallel-ai-agents" class="nav-link" data-scroll-target="#part-10-worktrees-and-parallel-ai-agents">Part 10: Worktrees and parallel AI agents</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -1243,7 +1244,7 @@ The presentation does not replace the chapters
 <section id="the-presentation-files" class="level2" data-number="26.1">
 <h2 data-number="26.1" class="anchored" data-anchor-id="the-presentation-files"><span class="header-section-number">26.1</span> The presentation files</h2>
 <ul>
-<li><strong>Version 14 (the current version):</strong> <a href="git-book-presentation-v14.html" download="">download version 14</a> or <a href="git-book-presentation-v14.html" target="_blank">open version 14 in a new tab</a>. It adds screens that explain <code>git diff</code>, <code>git log</code>, HEAD, forks and the <code>gh</code> tool, and questions with answers for each part.</li>
+<li><strong>Version 15 (the current version):</strong> <a href="git-book-presentation-v15.html" download="">download version 15</a> or <a href="git-book-presentation-v15.html" target="_blank">open version 15 in a new tab</a>. It has 10 parts, and questions with answers for each part. Part 10 is new: Git worktrees, and why they help when AI coding agents run in parallel.</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
@@ -1258,7 +1259,8 @@ Older versions of the presentation
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>Version 13:</strong> <a href="git-book-presentation-v13.html" download="">download version 13</a> or <a href="git-book-presentation-v13.html" target="_blank">open version 13 in a new tab</a>.</li>
+<li><strong>Version 14</strong> (it has no Part 10): <a href="git-book-presentation-v14.html" download="">download version 14</a> or <a href="git-book-presentation-v14.html" target="_blank">open version 14 in a new tab</a>.</li>
+<li><strong>Version 13</strong> (it has no Part 10, and no questions): <a href="git-book-presentation-v13.html" download="">download version 13</a> or <a href="git-book-presentation-v13.html" target="_blank">open version 13 in a new tab</a>.</li>
 </ul>
 </div>
 </div>
@@ -1286,6 +1288,16 @@ Older versions of the presentation
 <td>Branches, merging, conflicts, forks and pull requests</td>
 <td>The chapters of the part “Git and GitHub: Working with Others”, which start at <a href="./080100-branchesAndMerging-v001.html">Branches and Merging</a></td>
 </tr>
+<tr class="odd">
+<td>09</td>
+<td>Git habits when an AI tool edits your project; <code>git</code> and <code>gh</code></td>
+<td><a href="./060900-workingEffectively-v001.html">Working Effectively with Claude Code</a> and <a href="./080450-aiInThePullRequestWorkflow-v001.html">AI in the Pull Request Workflow</a></td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>Worktrees, and AI agents that run in parallel</td>
+<td><a href="./080500-worktreesAndParallelAgents-v001.html">Git Worktrees and Parallel AI Agents</a></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -1293,7 +1305,7 @@ Older versions of the presentation
 <h2 class="unnumbered anchored" data-anchor-id="practice-questions">Practice Questions</h2>
 <p><strong>First review the presentation.</strong> These questions test the material of the presentation, so step through a part of the presentation before you answer the questions of that part.</p>
 <p>The questions are in the order of the parts of the presentation. The questions of a part use only that part and the parts before it. Each question has a level: Easy, Medium or Hard.</p>
-<p>Version 14 of the presentation also has its own screen of questions for each part. The questions here are different questions.</p>
+<p>The presentation also has its own screen of questions for each part. The questions here are different questions.</p>
 <section id="part-01-getting-started" class="level3 unnumbered">
 <h3 class="unnumbered anchored" data-anchor-id="part-01-getting-started">Part 01: Getting started</h3>
 <section id="question-1-easy-multiple-choice" class="level4 unnumbered unlisted">
@@ -2516,6 +2528,157 @@ Suggested answer
 <div id="callout-56" class="callout-56-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The sequence is: branch → review the diff → stage → commit → push → pull request. The AI works on a new branch, not on <code>main</code>. Sam asks which files changed and reads the diff before the commit. The changes are committed in small commits, the branch is pushed, and a pull request is opened. Sam tests and reviews before he merges. Why, for example: the branch keeps <code>main</code> working if the change is bad; reading the diff is how Sam knows what goes into the history, for which he stays responsible; small commits let him go back to any earlier version. A good answer also says: never commit secrets, such as passwords or API keys.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="part-10-worktrees-and-parallel-ai-agents" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="part-10-worktrees-and-parallel-ai-agents">Part 10: Worktrees and parallel AI agents</h3>
+<section id="question-55-easy-multiple-choice" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-55-easy-multiple-choice">Question 55 · Easy · Multiple choice</h4>
+<p>Which sentence about worktrees is correct?</p>
+<ol type="a">
+<li>Each worktree has its own history, so commits move between worktrees with push and pull.</li>
+<li>All worktrees share one history. Each worktree has its own files and its own checked-out branch.</li>
+<li>All worktrees show the same branch.</li>
+<li>A worktree is a copy of the repository on GitHub.</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-57-contents" aria-controls="callout-57" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-57" class="callout-57-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>b.</strong> A worktree is a second working folder of the same repository. Option a describes a second clone. Option c is wrong, because a branch can be checked out in only one worktree at a time. Option d describes a fork.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="question-56-easy-short-answer" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-56-easy-short-answer">Question 56 · Easy · Short answer</h4>
+<p><code>git worktree list</code> prints these two lines. What do the three columns show?</p>
+<pre><code>/projects/book         C9 [main]
+/projects/book-harbor  C9 [harbor]</code></pre>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-58-contents" aria-controls="callout-58" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-58" class="callout-58-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The path of the folder, the commit that is checked out there, and the branch that is checked out there.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="question-57-medium-write-the-command" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-57-medium-write-the-command">Question 57 · Medium · Write the command</h4>
+<p>Maria is in her project folder, on <code>main</code>. She wants a second folder <code>../site-footer</code> with a new branch named <code>fix-footer</code>. Write the command. Then write the command that removes that folder when the task is done.</p>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-59-contents" aria-controls="callout-59" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-59" class="callout-59-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>git worktree add ../site-footer -b fix-footer</code> creates the folder and the new branch. <code>git worktree remove ../site-footer</code> deletes the folder. The branch <code>fix-footer</code> and its commits stay.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="question-58-medium-scenario" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-58-medium-scenario">Question 58 · Medium · Scenario</h4>
+<p>Sam made a commit in a worktree. He goes back to the main folder, on <code>main</code>, and opens the file that he changed. The file does not have his change. He thinks that the commit is lost. Explain what happened, and how the change gets into <code>main</code>.</p>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-60-contents" aria-controls="callout-60" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-60" class="callout-60-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The commit is not lost. It is in the shared history, on the branch of the worktree: <code>git log --oneline</code> with the name of that branch shows it. The files in the main folder are the files of <code>main</code>, and <code>main</code> did not move. To get the change into <code>main</code>, Sam merges the branch: <code>git merge</code> with the name of the branch, on <code>main</code>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="question-59-medium-short-answer" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-59-medium-short-answer">Question 59 · Medium · Short answer</h4>
+<p>Give two ways to make Claude Code subagents work in their own worktrees. What does <code>claude --worktree harbor</code> do?</p>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-61-contents" aria-controls="callout-61" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-61" class="callout-61-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>One: ask for it in the request (“use worktrees for your agents”). Two: write the line <code>isolation: worktree</code> in the file of a custom subagent, in the folder <code>.claude/agents/</code>. <code>claude --worktree harbor</code> is for a whole session: Claude Code creates the worktree <code>.claude/worktrees/harbor/</code> on the new branch <code>worktree-harbor</code> and starts the session there.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="question-60-hard-compare" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-60-hard-compare">Question 60 · Hard · Compare</h4>
+<p>Three AI agents work at the same time. Compare two setups: all three in one folder, and each agent in its own worktree. Give at least three differences.</p>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-62-contents" aria-controls="callout-62" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-62" class="callout-62-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>In one folder, all agents edit the same working copy, so one agent can overwrite the edit of another. There is one staging area, so a commit can mix the tasks. There is one checked-out branch, so a <code>git switch</code> by one agent changes the files for all. The review is one large diff. With worktrees, each agent has its own files, its own staging area and its own branch. Each commit holds the work of one agent. A bad result is removed with its worktree and its branch, and the other tasks are not touched. You review and merge one branch for each task.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="question-61-hard-true-or-false" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-61-hard-true-or-false">Question 61 · Hard · True or false</h4>
+<p>True or false: two agents, each in its own worktree, can never cause a merge conflict. Explain, and say what reduces the risk.</p>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-63-contents" aria-controls="callout-63" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-63" class="callout-63-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>False. Worktrees separate the files while the agents work. The work comes back as branches, and you merge them one at a time. If two branches changed the same line, the second merge stops with a conflict, and you resolve it as in Part 05. To reduce the risk, give the agents tasks that touch different files.</p>
 </div>
 </div>
 </div>
