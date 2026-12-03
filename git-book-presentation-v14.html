@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Git, one page at a time</title>
+<!--
+  git-book-presentation-v14.html (2026-12-02)
+  v14 adds to v13: screens that explain one idea (git diff, commit IDs, git log, HEAD, when a merge is a
+  conflict, fork and clone, git and gh), the steps that lead to the conflict in Part 05, and a screen of
+  questions for each part, with hidden answers. Each chapter file now has one sentence on each line.
+  One file, no dependencies. Open it in a browser. Move with the arrow keys, Space, or the buttons.
+  The address keeps the screen number (for example ...v14.html#24), so a reload stays on the same screen.
+-->
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--bg:#101827;--panel:#192538;--line:#34435a;--text:#f1f5ff;--muted:#aebdd3;--main:#59d5b1;--branch:#c4a0ff;--remote:#69baff;--amber:#ffd17a;--red:#ff858d}
+/* The text size follows the width and the height of the window, so that one screen fits on a projector. */
+body{margin:0;background:var(--bg);color:var(--text);font:clamp(12px,min(1.35vw,1.75vh),22px)/1.4 system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+button,select{font:inherit;color:inherit;background:#26364e;border:1px solid #53637d;border-radius:9px;padding:.35em .7em;cursor:pointer}
+button:hover{background:#3a4d69}
+button:disabled{opacity:.35;cursor:default}
+a{color:var(--remote)}
+code{font-family:ui-monospace,monospace}
+header,footer{display:flex;align-items:center;gap:12px;padding:.4em 3vw;background:#152033}
+header strong{margin-right:auto;white-space:nowrap}
+main{padding:1.2vh 3vw .5vh;max-width:1800px;width:100%;margin:0 auto;flex:1}
+h1{font-size:2.1em;line-height:1.1;margin:.1em 0 .2em}
+h2{font-size:.85em;margin:0;color:var(--muted);letter-spacing:.035em}
+p{margin:.2em 0}
+.eyebrow{color:var(--main);font-size:.78em;text-transform:uppercase;letter-spacing:.12em;font-weight:bold}
+.eyebrow .side{color:var(--amber)}
+.hint{font-size:.72em;color:var(--muted)}
+#progress{height:4px;background:var(--main);transition:width .2s}
+#jump{flex:1;min-width:0;max-width:30em;width:100%;font-size:.9em}
+#jump optgroup{font-weight:bold;color:#f1f5ff;background:#26364c}
+#jump option{font-weight:normal;color:#f1f5ff;background:#192538}
+footer{position:sticky;bottom:0;justify-content:space-between;margin-top:.4em}
+footer .nav{display:flex;gap:8px}
+#next{background:#26745e;border-color:#59d5b1}
+#count{font-size:.85em}
+.maya{color:#79e5c4;background:#153b35}
+.leo{color:#d7b9ff;background:#382950}
+.web{color:#91c9ff;background:#183b60}
+
+/* ---- The places: the two computers and the two GitHub repositories (Parts 07 to 09) ---- */
+.places{display:grid;gap:10px;margin:.5em 0 .6em}
+.place{padding:.35em .6em;border-radius:8px;border:1px solid currentColor;font-size:.78em;min-width:0}
+.place strong{display:block}
+.place .sub{font-weight:normal;opacity:.85}
+.place p{color:var(--text);margin:1px 0 0;font-weight:bold}
+.place small{color:var(--muted);display:block}
+.place.active{outline:3px solid currentColor;outline-offset:1px}
+.rfile{display:flex;gap:.6em;color:var(--text);padding:1px 0}
+.rfile .filename{flex:none;width:6.8em;color:var(--muted);font-size:.9em;padding-top:.1em}
+.rextra{color:var(--text);margin-top:3px;padding-top:3px;border-top:1px dashed var(--branch)}
+.rextra b{color:var(--branch)}
+.pr{margin-top:5px;padding:.25em .5em;border:2px solid var(--branch);border-radius:8px;background:#1d1b33;color:var(--text)}
+.pr-title{font-weight:bold}
+.pr-status{display:inline-block;margin-left:8px;padding:0 .7em;border-radius:20px;color:#101827;background:var(--main)}
+.pr-status.merged{background:var(--branch)}
+.pr-meta{color:var(--muted)}
+.pr-diff{font-family:ui-monospace,monospace;font-size:.92em;white-space:pre-wrap}
+.pr-diff del{color:var(--red);text-decoration:none}
+.pr-diff ins{color:var(--main);text-decoration:none}
+
+/* ---- The action: who does it, what it does, the command and what the terminal prints ---- */
+.layout{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.col{min-width:0;display:flex;flex-direction:column;gap:10px}
+.actionbox{background:#0b1220;border:1px solid var(--line);border-left:5px solid var(--amber);border-radius:8px;padding:.4em .7em}
+body[data-actor=maya] .actionbox{border-left-color:#79e5c4}
+body[data-actor=leo] .actionbox{border-left-color:#d7b9ff}
+body[data-actor=web] .actionbox{border-left-color:#91c9ff}
+.act-head{display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap}
+.actor{padding:0 .7em;border-radius:20px;border:1px solid currentColor;font-size:.78em;font-weight:bold;white-space:nowrap}
+#translation{font-weight:600}
+#acthint{margin-left:auto}
+.act-cmd{font-family:ui-monospace,monospace;color:var(--amber);font-size:1.02em;margin-top:.2em;white-space:pre-wrap}
+.terminal{font:.8em/1.35 ui-monospace,monospace;margin-top:.3em}
+.term-cmd{color:var(--amber);font-weight:bold;white-space:pre-wrap;overflow-wrap:anywhere}
+.term-out{color:#e2eaf5;white-space:pre-wrap;overflow-wrap:anywhere}
+.term-silent{color:var(--muted);font-style:italic;font-family:system-ui,sans-serif}
+.term-error{color:var(--red)}
+.term-plus{color:var(--main)}
+.term-minus{color:var(--red)}
+.term-block+.term-block{margin-top:.35em}
+
+/* ---- The book folder on one computer ---- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.55em .7em;min-width:0}
+.local-panel{border-top:4px solid #79e5c4;flex:1}
+.local-panel[data-local=maya]{background:#162e2c}
+.local-panel[data-local=leo]{background:#28243c;border-top-color:#d7b9ff}
+.panel-head{display:flex;align-items:center;gap:.6em;flex-wrap:wrap;margin-bottom:.4em}
+.panel-head h2{margin-right:auto}
+.branchchip{border:2px solid #59d5b1;border-radius:9px;padding:.05em .6em;font-size:.8em;background:#192538}
+[data-local=leo] .branchchip{border-color:#c4a0ff}
+.branchchip small{color:var(--muted)}
+.gitchip{display:inline-flex;align-items:center;gap:.4em;border:1px dashed var(--muted);border-radius:7px;padding:.1em .5em;font-size:.72em;color:var(--muted)}
+.gitchip.new{border:2px solid var(--main);color:var(--text);font-weight:bold}
+.context{display:inline-block;margin:0 0 .3em;padding:0 .7em;border-radius:20px;border:1px solid var(--amber);color:var(--amber);font-size:.72em;font-weight:bold}
+.files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.colhead{font-size:.8em}
+.file-slot{min-width:0}
+.column-empty{font-size:.78em;color:var(--muted);font-style:italic;margin:.2em 0 .4em}
+.file{border:1px solid var(--line);border-radius:7px;padding:.25em .45em;background:#132033;min-width:0}
+.fhead{display:flex;justify-content:space-between;align-items:baseline;gap:.5em;flex-wrap:wrap}
+.filename{font-size:.7em;color:var(--muted);overflow-wrap:anywhere}
+.file p{font-size:.8em;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;margin:1px 0}
+.state{font-size:.62em;font-weight:bold;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.changed{border-color:var(--amber)}.changed .state{color:var(--amber)}
+.staged{border-color:var(--main)}.staged .state{color:var(--main)}
+.conflict{border-color:var(--red)}.conflict .state{color:var(--red)}
+.nolocal{margin:.5em 0;padding:1em;border:1px dashed var(--muted);border-radius:8px;color:var(--muted);text-align:center}
+mark.copy-diff{background:#ffe08a;color:#251a08;border-radius:3px;padding:1px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone;font-weight:700}
+.diff-key mark{padding:1px 5px}
+.local-panel>.hint{margin:.5em 0 0}
+
+/* ---- The commit graph ---- */
+.graph{width:100%;height:auto;min-height:150px;max-height:30vh;display:block}
+.legend{display:flex;gap:.3em 1.1em;flex-wrap:wrap;font-size:.7em;color:var(--muted)}
+.dot{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.35em}
+.dot.ring{background:none;border:2px solid var(--amber)}
+.dot.ghost{background:none;border:2px dashed #8191a8}
+.notes{margin:.5em 0 .4em;padding-left:1.2em}
+.notes li{margin:.25em 0}
+#exercise{font-size:.78em}
+
+/* ---- Separator, title and summary screens ---- */
+body.special{background:linear-gradient(120deg,#0d2b2c 0%,#101827 55%)}
+body.special.side{background:linear-gradient(120deg,#33290f 0%,#101827 55%)}
+#special{min-height:calc(100vh - 8.5em);display:flex;align-items:center}
+.diff-key{display:block}
+.sp{display:grid;grid-template-columns:1.55fr 1fr;gap:3vw;width:100%;align-items:center}
+.sp-head{display:flex;align-items:center;gap:2vw;margin-bottom:1.5vh}
+.sp-num{font-size:7.5em;font-weight:800;line-height:.85;color:var(--main)}
+.side .sp-num{color:var(--amber)}
+.sp-title{font-size:3.3em;margin:.05em 0 0}
+.sp-goal{font-size:1.3em;margin:0 0 1.5vh;max-width:32em}
+.sp-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.55em .8em;margin-top:.5em}
+.sp-box h2{margin-bottom:.3em}
+.sp-box.now{border-left:5px solid var(--amber)}
+.sp-box ul{margin:0;padding-left:1.1em}
+.sp-box li{margin:.2em 0}
+.chips{display:flex;flex-wrap:wrap;gap:.4em}
+.chips code{padding:.15em .5em;border-radius:6px;background:#0b1220;border:1px solid var(--line);color:var(--amber);font-size:.9em}
+.chips span{color:var(--muted);font-size:.9em}
+.roadmap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.7em}
+.roadmap h2{margin-bottom:.3em}
+.road{display:flex;align-items:center;gap:.5em;width:100%;text-align:left;margin:.2em 0;padding:.3em .5em;border-radius:8px;background:none;border:1px solid transparent;font-size:.88em;color:var(--muted)}
+.road:hover{background:#26364e}
+.road .n{font-weight:bold;min-width:1.9em}
+.road .mark{margin-left:auto;font-size:.85em}
+.road.done{color:#8fb7a9}
+.road.current{color:var(--text);font-weight:bold;background:#1f4a44;border-color:var(--main)}
+.side .road.current{background:#4a3c17;border-color:var(--amber)}
+.road .tag{font-size:.75em;font-weight:normal;color:var(--amber);border:1px solid var(--amber);border-radius:20px;padding:0 .5em}
+.people{display:flex;gap:10px;flex-wrap:wrap}
+.person{flex:1;min-width:10em;padding:.4em .6em;border-radius:8px;border:1px solid currentColor;font-size:.9em}
+.person p{color:var(--text)}
+.sum-wrap{width:100%}
+.sum-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.sum-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.5em .7em;width:100%}
+.sum-card .n{color:var(--main);font-weight:bold;font-size:.8em;letter-spacing:.08em}
+.sum-card h3{margin:.1em 0 .4em;font-size:1.05em}
+
+/* ---- v14: code in text, name chips, command pieces, more links ---- */
+.notes code,#intro code,.info code,.q code,.ans code{font-family:ui-monospace,monospace;color:var(--amber);background:#0b1220;padding:0 .3em;border-radius:4px;font-size:.9em}
+.who{padding:0 .5em;border:1px solid currentColor;border-radius:6px}
+.graph-panel{border-top:4px solid #79e5c4}
+.graph-panel[data-local=leo]{border-top-color:#d7b9ff}
+.later{margin:0 0 .4em;padding:.15em .6em;border:1px dashed var(--amber);border-radius:7px;color:var(--amber);font-size:.74em}
+.anatomy{display:flex;flex-wrap:wrap;gap:.3em .5em;margin-top:.4em}
+.anatomy span{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;padding:.1em .5em;background:#152033;min-width:0}
+.anatomy code{color:var(--amber);font-size:.8em;overflow-wrap:anywhere}
+.anatomy small{color:var(--muted);font-size:.68em}
+/* From Part 07 on, the strip of places needs room: the heading is smaller. */
+body.tight h1{font-size:1.7em}
+body.tight .places{margin:.35em 0 .45em}
+#morelinks a{display:inline-block;font-size:.78em;margin-left:1.2em}
+#qlink{background:#4a3c17;border-color:var(--amber);color:var(--amber);font-weight:bold;font-size:.85em}
+
+/* ---- v14: explanation screens and question screens ---- */
+#special.top{align-items:flex-start}
+.info{width:100%}
+.info-intro{font-size:1.1em;max-width:62em;margin-bottom:.6em}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.ibox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.5em .8em;margin-bottom:10px}
+.ibox h2{margin-bottom:.35em}
+.ibox ul{margin:.3em 0 0;padding-left:1.1em}
+.ibox li{margin:.2em 0}
+.itable{width:100%;border-collapse:collapse;font-size:.88em;margin-bottom:10px;background:var(--panel)}
+.itable th,.itable td{border:1px solid var(--line);padding:.28em .55em;text-align:left;vertical-align:top}
+.itable th{background:#22324a;color:var(--muted);font-size:.85em;letter-spacing:.03em}
+.itable td:first-child{font-weight:600}
+.itable td.yes{color:var(--main);font-weight:bold}
+.itable td.no{color:var(--red);font-weight:bold}
+.iterm{background:#0b1220;border:1px solid var(--line);border-radius:8px;padding:.4em .7em;margin-bottom:.4em;font:.8em/1.35 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.iterm .c{color:var(--amber);font-weight:bold}
+.cmp{display:grid;grid-template-columns:11em repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;margin:.3em 0 .8em}
+.cmp .pl{border:1px solid var(--line);border-radius:8px;background:#132033;padding:.3em .6em}
+.cmp .pl b{display:block}
+.cmp .pl small{color:var(--muted)}
+.cmp .cmd{align-self:center}
+.cmp .bar{border-radius:8px;padding:.25em 1.6em;text-align:center;border:2px solid var(--amber);background:#3a3016;position:relative}
+.cmp .bar::before{content:"◀";position:absolute;left:.4em;color:var(--amber)}
+.cmp .bar::after{content:"▶";position:absolute;right:.4em;color:var(--amber)}
+.quiz-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:.4em 0 .8em}
+.quiz-bar span{color:var(--muted)}
+#showall{background:#26745e;border-color:#59d5b1}
+.qgrid{columns:2;column-gap:10px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.5em .8em;margin-bottom:10px;break-inside:avoid}
+.qhead{display:flex;gap:.6em;align-items:center}
+.qnum{display:inline-flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;background:#22324a;font-weight:bold;font-size:.85em}
+.qtype{font-size:.7em;text-transform:uppercase;letter-spacing:.08em;color:var(--main);font-weight:bold}
+.q ol{margin:.2em 0 .4em;padding-left:1.6em}
+.q li{margin:.15em 0}
+.showans{font-size:.8em;padding:.15em .7em}
+.ans{margin-top:.4em;padding:.35em .6em;border-left:4px solid var(--main);background:#132033;border-radius:6px}
+@media(max-width:900px){.qgrid{columns:1}.cols,.cols3{grid-template-columns:1fr}.cmp{grid-template-columns:1fr}.cmp .bar{grid-column:auto!important}}
+
+@media(max-width:900px){
+  .layout,.sp{grid-template-columns:1fr}
+  .places{grid-template-columns:1fr!important}
+  .graph{max-height:none}
+  header,footer{flex-wrap:wrap}
+  .sum-grid{grid-template-columns:1fr}
+}
+@media print{
+  header,footer,#progress{display:none}
+  body,body.special{background:white;color:black}
+}
+</style>
+</head>
+<body>
+<header>
+  <strong>THE SHARED BOOK · Git basics</strong>
+  <select id="jump" aria-label="Jump to any screen, grouped by part" title="Jump to any screen"></select>
+  <button id="full">Full screen</button>
+</header>
+<div id="progress"></div>
+<main>
+  <section id="special" hidden></section>
+  <div id="stage">
+    <div class="eyebrow" id="section"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <div id="places" class="places" hidden></div>
+    <div class="layout">
+      <div class="col">
+        <div class="actionbox">
+          <div class="act-head"><span class="actor" id="actor"></span><span id="translation"></span><span class="hint" id="acthint"></span></div>
+          <div class="act-cmd" id="command"></div>
+          <div class="terminal" id="terminal" hidden></div>
+          <div class="anatomy" id="anatomy" hidden></div>
+        </div>
+        <section class="panel local-panel" id="localpanel">
+          <div class="panel-head"><h2 id="localtitle"></h2><span class="branchchip" id="branchchip"></span><span class="gitchip" id="gitchip"></span></div>
+          <div class="later" id="later" hidden>The words “branch” and “HEAD” appear on this screen. Part 03 explains them. For now, you can ignore them.</div>
+          <div class="context" id="context" hidden></div>
+          <div id="files"></div>
+          <p class="hint"><span id="colhint">Working copy = the files in the folder · Staging area = the content of the next commit · Last commit = the snapshot that HEAD points to</span><span class="diff-key" id="diffkey" hidden><mark class="copy-diff">Yellow</mark> = text that another copy on this screen does not have</span></p>
+        </section>
+      </div>
+      <section class="panel graph-panel" id="graphpanel">
+        <h2>THE COMMIT GRAPH <span id="graphwho"></span></h2>
+        <svg id="graph" class="graph" viewBox="0 0 660 240" role="img" aria-label="Git commit graph"></svg>
+        <div class="legend" id="legend"></div>
+        <ul class="notes" id="notes"></ul>
+        <a id="exercise" target="_blank" rel="noopener" href="https://learngitbranching.js.org/"></a><span id="morelinks"></span>
+      </section>
+    </div>
+  </div>
+</main>
+<footer>
+  <span id="count"></span>
+  <span class="hint" id="keyhint">← / → or Space: one screen · Shift + ← / →: previous / next part</span><button id="qlink" hidden></button>
+  <div class="nav"><button id="prev">← Back</button><button id="next">Next →</button></div>
+</footer>
+<script>
+'use strict';
+// ====================================================================================================
+// DATA: the chapter texts, the parts, and one object for each screen
+// ====================================================================================================
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Text between two backticks is shown as code.
+const fmt=x=>esc(x).replace(/`([^`]+)`/g,'<code>$1</code>');
+const names=['chapter-1.md','chapter-2.md','chapter-3.md'];
+const none=[null,null,null];
+// Each snapshot is the text of the three chapter files. null = the file does not exist there.
+// A chapter has one sentence on each line, because Git compares files line by line.
+const A=['# The Arrival\nMaya reached the island.','# The Map\nA map lay on the table.',null];
+const B=[A[0],A[1],'# The Journey\nThe crew set sail.'];
+const Bedit=[B[0],B[1],'# The Journey\nThe crew set sail at sunrise.'];
+const C=['# The Arrival\nMaya reached the island at dawn.',B[1],B[2]];
+const D=[B[0],'# The Map\nA map lay on the table.\nA secret route was marked.',B[2]];
+const E=[C[0],D[1],B[2]];
+const silver=[C[0],'# The Map\nA map lay on the table.\nA secret route was marked in silver.',B[2]];
+const gold=[C[0],'# The Map\nA map lay on the table.\nA secret route was marked in gold.',B[2]];
+const conflict=[C[0],'# The Map\nA map lay on the table.\n<<<<<<< HEAD\nA secret route was marked in gold.\n=======\nA secret route was marked in silver.\n>>>>>>> route-revision',B[2]];
+const J=[C[0],'# The Map\nA map lay on the table.\nA secret route was marked in gold and silver.',B[2]];
+const K=[J[0],J[1],'# The Journey\nThe crew set sail.\nA lighthouse guided them.'];
+
+// Commit graph nodes. lane: main (green), branch (purple), ghost (an old commit that no branch points to).
+const node=(id,x,y,parents=[],lane='main')=>({id,x,y,parents,lane});
+const n0=node('C0',75,110),n1=node('C1',195,110,['C0']),n2=node('C2',315,45,['C1'],'branch'),n3=node('C3',315,155,['C1']),n4=node('C4',445,110,['C3','C2']);
+const base=[n0,n1],both=[n0,n1,n2,n3];
+const k0=node('C4',75,110),k1=node('C5',230,45,['C4'],'branch'),k2=node('C6',230,155,['C4']),k3=node('C7',415,110,['C6','C5']);
+const kb=[k0,k1,k2],kr={main:'C6','route-revision':'C5'};
+const oldC2=node('C2',315,45,['C1'],'ghost'),r4=node('C2′',445,155,['C3'],'branch');
+const f0=node('C7',110,110),f1=node('C8',315,45,['C7'],'branch'),f2=node('C9',510,110,['C7','C8']);
+
+const ORIG='https://github.com/maya/island-book.git',FORK='https://github.com/leo/island-book.git';
+const VIDEO=['Video: How To Pull Request in 3 Minutes (Keep On Coding, YouTube)','https://www.youtube.com/watch?v=jRLGobWwA3Y'];
+
+const parts=[
+ {title:'Getting started',
+  goal:'Maya starts a book. She turns the folder of chapter files into a Git repository.',
+  now:'Maya has a folder with two chapter files. She has not used Git yet.',
+  points:['What a repository is','What the hidden .git folder is for','How to ask Git what it sees'],
+  commands:['git init','git status']},
+ {title:'Add and commit',
+  goal:'Maya saves the first versions of the book in the Git history.',
+  now:'The repository exists. It has no commits. Git does not track the two chapters yet.',
+  points:['A file is in three places: the working copy, the staging area, the commit history','git add copies a file into the staging area','git commit saves what is staged, and only that','How to look at the history, and what a commit ID is','What git diff compares, and how to read its output'],
+  commands:['git add','git commit -m','git log','git log --oneline','git diff','git restore']},
+ {title:'Branches',
+  goal:'Maya tries a new opening sentence on a separate branch. The main branch does not change.',
+  now:'main has two commits: C0 and C1. The working copy has no changes.',
+  points:['A branch is a pointer to a commit','HEAD marks the branch that is checked out','How to see which branch you are on','A commit moves only the checked-out branch','Two branches can each get new commits: they diverge','How to see all branches as a graph in the terminal'],
+  commands:['git branch','git switch','git branch --show-current','git log --oneline --graph --all']},
+ {title:'Merge',
+  goal:'Maya brings the work of the two branches together.',
+  now:'main is at C3 (the secret route). opening-revision is at C2 (the dawn opening).',
+  points:['Git combines edits to different files without help','A merge commit has two parents','What a fast-forward is'],
+  commands:['git merge']},
+ {title:'Conflicts',
+  goal:'Two branches change the same line. Git stops and asks Maya to decide.',
+  now:'main is at the merge commit C4. Maya starts a second experiment, on a new branch.',
+  points:['When two edits to the same file are a conflict, and when they are not','How to read the conflict markers','The three steps: edit the file, git add, git commit'],
+  commands:['git switch -c','git merge','git merge --abort']},
+ {title:'Rebase',side:true,
+  goal:'A second way to combine two branches: replay the commits of one branch on top of the other.',
+  now:'This part is a side example. Go back to the time before the merge: main is at C3 and opening-revision is at C2. Imagine that Maya did not merge.',
+  points:['Rebase makes copies of commits. The copies get new IDs','The history becomes one straight line','Do not rebase commits that other people already have'],
+  commands:['git rebase','git merge (fast-forward)']},
+ {title:'Publish on GitHub',
+  goal:'Maya puts the book on GitHub, so that other people can get it.',
+  now:'Back to the main story. main is at C7, the commit that resolved the conflict. The book is only on Maya’s computer.',
+  points:['Git is the tool on your computer. GitHub stores repositories online','A remote is a short name (origin) for an address','git push uploads commits'],
+  commands:['git remote add origin','git push -u origin main']},
+ {title:'Fork-based collaboration',
+  goal:'Leo wants to add a sentence to the book. He has no write access to Maya’s repository.',
+  now:'The book is public on GitHub, with main at C7. Leo has nothing on his computer.',
+  points:['Four places: Maya’s computer, Leo’s computer, the original repository, Leo’s fork','A fork and a clone are two different copies','The steps: fork, clone, branch, commit, push, pull request','A pull request is a request to merge. It is not the command git pull','How both authors get the merged version'],
+  commands:['git clone','git remote add upstream','git push -u origin <branch>','git pull --ff-only','gh pr create']},
+ {title:'Applying Git to AI-assisted projects',
+  goal:'Use the same steps when an AI tool, such as Claude Code, edits your project.',
+  now:'Maya’s computer, Leo’s computer, the original repository and the fork all have main at C9.',
+  points:['Work on a branch, and review the diff before you commit','How to make the AI follow these habits','git and gh: two different tools'],
+  commands:['gh repo create','gh repo fork','gh pr create','gh pr merge']}
+];
+
+// ---- Helpers for the explanation screens (kind "info"): they build HTML text.
+const ibox=(title,html)=>'<div class="ibox"><h2>'+esc(title)+'</h2>'+html+'</div>';
+const ul=items=>'<ul>'+items.map(x=>'<li>'+fmt(x)+'</li>').join('')+'</ul>';
+const table=(head,rows)=>'<table class="itable"><tr>'+head.map(h=>'<th>'+fmt(h)+'</th>').join('')+'</tr>'+
+ rows.map(r=>'<tr>'+r.map(c=>'<td'+(c.startsWith('No conflict')?' class="yes"':c.startsWith('Conflict')?' class="no"':'')+'>'+fmt(c)+'</td>').join('')+'</tr>').join('')+'</table>';
+const iterm=text=>'<div class="iterm">'+text.split('\n').map(l=>l.startsWith('$ ')?'<span class="c">'+esc(l)+'</span>':esc(l)).join('\n')+'</div>';
+const cols=(a,b)=>'<div class="cols"><div>'+a+'</div><div>'+b+'</div></div>';
+
+const slides=[];
+let part=-1;
+const st=(work,index,committed,nodes,refs,head)=>({work,index,committed,nodes,refs,head});
+function beginPart(){part++;slides.push({kind:'divider',part});}
+// A step. Fields (all optional except title and the st(...) state):
+//   command      text for the action box when there is no terminal
+//   terminal     [[command, output], ...]; an empty output means that the command prints nothing
+//   anatomy      [[piece of the command, its meaning], ...], shown under the terminal
+//   local        whose computer the left panel shows: 'maya' (default) or 'leo'
+//   at           where the action happens: 'maya' | 'leo' | 'original' | 'fork' (default: local)
+//   actor        who clicks, for an action on the GitHub website
+//   places       what each place has: {maya, leo, original, fork}; for a computer, the checked-out branch and its commit
+//   gh           the GitHub repositories: {orig:{snap,main}, fork:{snap,main,lighthouse}, pr:{status,merged}}
+//   links        [[text, address], ...]: more links under the notes
+//   later        show the line "branch and HEAD are explained in Part 03"
+//   you          the action is the student's own (the last step)
+//   noRepo       the folder is not a repository yet;  notCloned: Leo has no local repository yet
+//   gitNew       git init just created .git;  merging: a merge is in progress;  trunc: the graph hides earlier commits
+// In intro and notes, text between two backticks is shown as code.
+function step(o){slides.push({kind:'step',part,local:'maya',notes:[],...o});}
+// An explanation screen: title, intro, and body (HTML text made with the helpers above).
+function info(o){slides.push({kind:'info',part,...o});}
+
+slides.push({kind:'title',part:-1});
+
+// ---------------------------------------------------------------- Part 01 · Getting started
+beginPart();
+step({title:'A book is a collection of files',
+ intro:'Maya starts a book. Each chapter is a Markdown text file, with one sentence on each line. Leo joins later, on GitHub.',
+ command:'Create a folder and write two chapters',translation:'No Git command yet',
+ ...st(A,none,none,[],{},null),noRepo:true,
+ notes:['Maya does not use Git yet. The folder is an ordinary folder.','A repository is a project folder whose history Git records.','Markdown uses # for a heading. You do not need to program.']});
+step({title:'Turn the folder into a repository',
+ intro:'Maya tells Git to start recording the history of this folder.',
+ terminal:[['git init -b main','Initialized empty Git repository in /projects/book/.git/']],translation:'Create a local repository',
+ ...st(A,none,none,[],{},null),gitNew:true,later:true,
+ notes:['Git creates a hidden folder named `.git` inside the book folder.','The `.git` folder holds the history. Do not edit it. Git manages it.','Git has not saved the two chapters yet.','`-b main` gives the first branch the name main. Without it, the name depends on the Git settings.']});
+step({title:'Ask Git what it sees',
+ intro:'The chapters exist, but Git does not track them yet.',
+ terminal:[['git status','On branch main\n\nNo commits yet\n\nUntracked files:\n  (use "git add <file>..." to include in what will be committed)\n\tchapter-1.md\n\tchapter-2.md\n\nnothing added to commit but untracked files present (use "git add" to track)']],translation:'Show the state. Change nothing',
+ ...st(A,none,none,[],{},null),later:true,
+ notes:['Untracked: Git has no saved version and no staged version of the file.','`git status` changes nothing. Run it whenever you are not sure.']});
+
+// ---------------------------------------------------------------- Part 02 · Add and commit
+beginPart();
+step({title:'Choose the first chapter',
+ intro:'Maya selects Chapter 1 for the next snapshot.',
+ terminal:[['git add chapter-1.md','']],translation:'Copy this file into the staging area',
+ ...st(A,[A[0],null,null],none,[],{},null),
+ notes:['The staging area holds the content of the next commit. Git also calls it the index.','`git add` does not create a commit.']});
+step({title:'Choose the second chapter',
+ intro:'Both chapters are now staged.',
+ terminal:[['git add chapter-2.md','']],translation:'Copy Chapter 2 into the staging area also',
+ ...st(A,A,none,[],{},null),
+ notes:['One commit can include many files.','A good commit holds one meaningful change.']});
+step({title:'Save the first snapshot',
+ intro:'The first commit records the staged versions of both chapters.',
+ terminal:[['git commit -m "Start manuscript"','[main (root-commit) C0] Start manuscript\n 2 files changed, 4 insertions(+)\n create mode 100644 chapter-1.md\n create mode 100644 chapter-2.md']],translation:'Save the staged files in the history',
+ ...st(A,A,A,[n0],{main:'C0'},'main'),exercise:'intro1',later:true,
+ notes:['A commit is a snapshot of the staged files, with a message and a unique ID.','`-m` gives the message. Write what the commit changes.','These screens call the commits C0, C1, C2. A real ID is a long code. A later screen in this part shows one.','The graph shows the labels `main` and `HEAD` under C0. Part 03 explains them.']});
+step({title:'Write a new chapter',
+ intro:'Maya adds Chapter 3 to the folder.',
+ command:'Create chapter-3.md',translation:'Edit files. No Git command',
+ ...st(B,A,A,[n0],{main:'C0'},'main'),
+ notes:['The commit graph does not change when Maya edits files.','The new chapter is untracked until Maya adds it.']});
+step({title:'Stage the new chapter',
+ intro:'The next snapshot will contain all three chapters.',
+ terminal:[['git add chapter-3.md','']],translation:'Copy Chapter 3 into the staging area',
+ ...st(B,B,A,[n0],{main:'C0'},'main'),
+ notes:['A commit holds every tracked file, also the files that did not change.','`git add .` stages every change in the current folder and its subfolders.']});
+step({title:'Edit after staging',
+ intro:'Maya adds “at sunrise” to Chapter 3 after she staged it.',
+ command:'Edit chapter-3.md again',translation:'The working copy changes. The staging area does not',
+ ...st(Bedit,B,A,[n0],{main:'C0'},'main'),
+ notes:['The staging area keeps the version from the moment that `git add` ran.','To include a later edit in the commit, run `git add` again.']});
+step({title:'Commit only what was staged',
+ intro:'The commit saves “The crew set sail.” It does not save the later sunrise edit.',
+ terminal:[['git commit -m "Add Chapter 3"','[main C1] Add Chapter 3\n 1 file changed, 2 insertions(+)\n create mode 100644 chapter-3.md']],translation:'Save the staged snapshot',
+ ...st(Bedit,B,B,base,{main:'C1'},'main'),exercise:'intro1',
+ notes:['The sunrise edit exists only in the working copy.','`git commit` saves the staging area. It does not save every edit in the folder.']});
+step({title:'See the history',
+ intro:'Maya has two commits. She asks Git to list them.',
+ terminal:[['git log','commit 8d3c1f07a2b94e5c6d7f8091a2b3c4d5e6f70812 (HEAD -> main)\nAuthor: Maya <maya@example.com>\nDate:   Tue Dec 1 10:40:12 2026 -0500\n\n    Add Chapter 3\n\ncommit 3f2a9c1b7d4e8a6f0c5b2d9e1a7f3c8b6d4e2a10\nAuthor: Maya <maya@example.com>\nDate:   Tue Dec 1 10:15:47 2026 -0500\n\n    Start manuscript']],translation:'List the commits, the newest first',
+ ...st(Bedit,B,B,base,{main:'C1'},'main'),
+ notes:['For each commit, `git log` shows its ID, its author, its date and its message.','This screen shows real IDs. The first one is C1. The second one is C0.','The sunrise edit is not in the list, because it is not committed.','A long list opens in a viewer. Press the space bar for the next page, and `q` to leave.','`(HEAD -> main)`: Part 03 explains these words.']});
+info({title:'What a real commit ID looks like',
+ intro:'Git gives every commit an ID. Git calls it a hash. These screens write C0, C1, C2 because the real IDs are hard to read.',
+ body:cols(
+  ibox('THE FULL ID',iterm('8d3c1f07a2b94e5c6d7f8091a2b3c4d5e6f70812')+ul(['It has 40 characters: the digits 0 to 9 and the letters a to f.','Git calculates it from the content of the commit: the files, the message, the author, the date, and the commit before it.','So two different commits get two different IDs.']))+
+  ibox('ON THESE SCREENS',table(['Name here','Short ID','Full ID','Message'],[['C1','`8d3c1f0`','`8d3c1f07a2b9…0812`','Add Chapter 3'],['C0','`3f2a9c1`','`3f2a9c1b7d4e…2a10`','Start manuscript']])),
+  ibox('YOU ONLY TYPE THE START OF AN ID',iterm('$ git show 8d3c1f0\n$ git show 8d3c')+ul(['Git shows the first 7 characters in most of its output. This is the short ID.','When you type an ID, type its first characters: at least 4, and enough that no other commit in the repository starts the same way.','`git show ID` shows one commit: its message and what it changed.','If two commits start with the characters that you typed, Git says that the ID is “ambiguous”. Type more characters.','In a small project, 7 characters are always enough.'])))});
+step({title:'The history, one line for each commit',
+ intro:'The full list is long. With `--oneline`, Git prints one line for each commit: the short ID and the message.',
+ terminal:[['git log --oneline','8d3c1f0 (HEAD -> main) Add Chapter 3\n3f2a9c1 Start manuscript']],translation:'List the commits in the short form',
+ ...st(Bedit,B,B,base,{main:'C1'},'main'),
+ notes:['`--oneline` means: one line for each commit. It leaves out the author and the date.','It helps because many commits fit on one screen, and you see the order of the changes at once.','The newest commit is at the top.','From here on, these screens write C1 for `8d3c1f0` and C0 for `3f2a9c1`.']});
+info({title:'What git diff compares',
+ intro:'A file is in three places. `git diff` compares two of them. Which two depends on the words after `git diff`.',
+ body:'<div class="cmp"><div></div>'+
+  '<div class="pl"><b>Working copy</b><small>the files in the folder</small><br>The crew set sail <mark class="copy-diff">at sunrise</mark>.</div>'+
+  '<div class="pl"><b>Staging area</b><small>the content of the next commit</small><br>The crew set sail.</div>'+
+  '<div class="pl"><b>Last commit</b><small>C1, the commit that HEAD points to</small><br>The crew set sail.</div>'+
+  '<div class="cmd"><code>git diff</code></div><div class="bar" style="grid-column:2/4">compares these two: the edits that are <b>not staged</b></div><div></div>'+
+  '<div class="cmd"><code>git diff --staged</code></div><div></div><div class="bar" style="grid-column:3/5">compares these two: the edits that are <b>staged</b></div>'+
+  '<div class="cmd"><code>git diff HEAD</code></div><div class="bar" style="grid-column:2/5">compares these two: <b>all</b> edits since the last commit</div></div>'+
+  ibox('MAYA’S FILES NOW (Chapter 3, as in the boxes above)',table(['Command','It compares','The question that it answers','What Maya gets now'],[
+   ['`git diff`','the working copy with the staging area','What did I edit and not stage yet?','The sunrise edit'],
+   ['`git diff --staged`','the staging area with the last commit','What will my next commit contain?','Nothing: the staging area is the same as C1'],
+   ['`git diff HEAD`','the working copy with the last commit','What did I change since the last commit, staged or not?','The sunrise edit']])+
+   '<p>'+fmt('After `git add chapter-3.md`, the answers change: `git diff` prints nothing, and `git diff --staged` shows the sunrise edit.')+'</p>')});
+step({title:'Inspect the unstaged edit',
+ intro:'Maya runs `git diff` with no other words. It compares the working copy with the staging area.',
+ terminal:[['git diff','diff --git a/chapter-3.md b/chapter-3.md\nindex 9c2e4d1..5b7a0f3 100644\n--- a/chapter-3.md\n+++ b/chapter-3.md\n@@ -1,2 +1,2 @@\n # The Journey\n-The crew set sail.\n+The crew set sail at sunrise.']],translation:'Show the edits that are not staged. Change nothing',
+ ...st(Bedit,B,B,base,{main:'C1'},'main'),
+ notes:['The red line is in the staging area. The green line is in the working copy.','`git diff` changes nothing. It only shows.','If it prints nothing, the two places are the same.','The next screen explains each line of this output.']});
+info({title:'How to read the output of git diff',
+ intro:'The output has a short heading for each file, and then the lines that differ. This is the output of the screen before.',
+ body:table(['Line of the output','What it means'],[
+  ['`diff --git a/chapter-3.md b/chapter-3.md`','The file that Git compares. `a/` is the old version and `b/` is the new version.'],
+  ['`index 9c2e4d1..5b7a0f3 100644`','The IDs of the two versions of the file. You can ignore this line.'],
+  ['`--- a/chapter-3.md`','`---` marks the old version. With plain `git diff`, that is the staging area.'],
+  ['`+++ b/chapter-3.md`','`+++` marks the new version. With plain `git diff`, that is the working copy.'],
+  ['`@@ -1,2 +1,2 @@`','Where the lines are. `-1,2`: in the old version, from line 1, 2 lines. `+1,2`: in the new version, from line 1, 2 lines.'],
+  ['`(space)# The Journey`','A line that starts with a space is the same in both versions. Git shows it so that you see where you are.'],
+  ['`-The crew set sail.`','A line that starts with `-` is in the old version only. It was removed.'],
+  ['`+The crew set sail at sunrise.`','A line that starts with `+` is in the new version only. It was added.']])+
+  ibox('REMEMBER',ul(['Git compares whole lines. When you change one word, Git shows the old line with `-` and the new line with `+`.','In most terminals, the `-` lines are red and the `+` lines are green.','A long output opens in a viewer, like `git log`. Press `q` to leave.']))});
+step({title:'Discard the unstaged edit',
+ intro:'Maya decides to discard the sunrise edit. The working copy now matches the staging area.',
+ terminal:[['git restore chapter-3.md','']],translation:'Copy the staged version back into the working file',
+ ...st(B,B,B,base,{main:'C1'},'main'),
+ notes:['Warning: `git restore` deletes edits that are not committed. Git cannot bring them back.','The working copy, the staging area and the last commit are now the same. `git diff` now prints nothing.','To unstage a file and keep the edit: `git restore --staged <file>`']});
+
+// ---------------------------------------------------------------- Part 03 · Branches
+beginPart();
+const br1={main:'C1','opening-revision':'C1'},br2={main:'C1','opening-revision':'C2'};
+step({title:'Create a separate line of work',
+ intro:'Maya wants to try a new opening sentence and keep main as it is.',
+ terminal:[['git branch opening-revision','']],translation:'Create a second pointer at C1',
+ ...st(B,B,B,base,br1,'main'),exercise:'intro2',
+ notes:['A branch is a pointer to a commit, and the pointer can move. It is not a second copy of the folder.','`main` is also a branch. `git init` created it.','`git branch <name>` creates the branch. It does not switch to it.']});
+step({title:'HEAD marks where you are',
+ intro:'Maya now has two branches. Git must know which one she works on. It keeps a marker for that. The marker is named HEAD.',
+ command:'Look at the graph',translation:'No Git command',
+ ...st(B,B,B,base,br1,'main'),
+ notes:['HEAD points to one branch: the checked-out branch. Here, that is `main`.','Through the branch, HEAD points to a commit: C1. The files in the folder are the files of that commit.','A new commit goes after the commit of HEAD, and the checked-out branch moves to the new commit.','On these screens, HEAD is the amber ring and the words `* HEAD`. In `git log`, it is `(HEAD -> main)`.','`git switch` moves HEAD to another branch.']});
+step({title:'Switch to the new branch',
+ intro:'Maya checks out opening-revision. HEAD moves to it.',
+ terminal:[['git switch opening-revision',"Switched to branch 'opening-revision'"]],translation:'Move HEAD to opening-revision',
+ ...st(B,B,B,base,br1,'opening-revision'),exercise:'intro2',
+ notes:['The files do not change, because both branches point to C1.','`git checkout opening-revision` is the older command for the same action.','`git switch -c <name>` creates a branch and switches to it in one step.']});
+step({title:'Check which branch you are on',
+ intro:'Before you edit or commit, check the current branch. Git gives three ways.',
+ terminal:[['git branch --show-current','opening-revision'],['git branch','  main\n* opening-revision'],['git status','On branch opening-revision\nnothing to commit, working tree clean']],translation:'Show the current branch. Change nothing',
+ ...st(B,B,B,base,br1,'opening-revision'),
+ notes:['`git branch --show-current` prints only the name of the current branch.','`git branch` lists all the branches. The `*` marks the current one.','`git status` names the current branch in its first line.','Many terminals also show the branch name in the prompt, for example Git Bash on Windows.']});
+step({title:'Revise Chapter 1',
+ intro:'Maya adds “at dawn” to the opening sentence.',
+ command:'Edit chapter-1.md',translation:'The working copy changes',
+ ...st(C,B,B,base,br1,'opening-revision'),
+ notes:['The new wording is not in a commit yet.','main does not have the new wording.']});
+step({title:'Stage the revision',
+ intro:'Maya selects the revised opening for the next commit.',
+ terminal:[['git add chapter-1.md','']],translation:'Copy the revised file into the staging area',
+ ...st(C,C,B,base,br1,'opening-revision'),
+ notes:['The revision is staged. It is not in the history yet.']});
+step({title:'Commit on the branch',
+ intro:'opening-revision moves to the new commit C2. main stays at C1.',
+ terminal:[['git commit -m "Improve opening"','[opening-revision C2] Improve opening\n 1 file changed, 1 insertion(+), 1 deletion(-)']],translation:'Save the revision on opening-revision',
+ ...st(C,C,C,[...base,n2],br2,'opening-revision'),exercise:'intro2',
+ notes:['A commit moves only the checked-out branch: the branch that HEAD points to.','Git keeps both versions of the book.']});
+step({title:'Return to main',
+ intro:'Maya switches back to main. Chapter 1 shows the earlier wording again.',
+ terminal:[['git switch main',"Switched to branch 'main'"]],translation:'Check out main (C1)',
+ ...st(B,B,B,[...base,n2],br2,'main'),
+ notes:['Git changes the files in the folder to match the checked-out branch.','The commit C2 is still in the history, on opening-revision.']});
+step({title:'Edit Chapter 2 on main',
+ intro:'On main, Maya adds a sentence about a secret route, on a new line of the map chapter.',
+ command:'Edit chapter-2.md',translation:'The working copy changes',
+ ...st(D,B,B,[...base,n2],br2,'main'),
+ notes:['This edit is on main. It is in a different file from the edit on opening-revision.']});
+step({title:'Stage the map edit',
+ intro:'Maya selects the map revision for the next commit.',
+ terminal:[['git add chapter-2.md','']],translation:'Copy the map chapter into the staging area',
+ ...st(D,D,B,[...base,n2],br2,'main'),
+ notes:['The next commit on main will contain this edit.']});
+step({title:'Two lines of history',
+ intro:'Maya commits. Now main and opening-revision each have a commit that the other branch does not have.',
+ terminal:[['git commit -m "Revise map"','[main C3] Revise map\n 1 file changed, 1 insertion(+)']],translation:'Move main to the new commit C3',
+ ...st(D,D,D,both,{main:'C3','opening-revision':'C2'},'main'),exercise:'intro2',
+ notes:['The branches have diverged. C1 is their last common commit.','main does not contain C2. opening-revision does not contain C3.']});
+step({title:'See each branch in the log',
+ intro:'`git log --oneline` lists the commits of the current branch. With a branch name, it lists the commits of that branch.',
+ terminal:[['git log --oneline','C3 (HEAD -> main) Revise map\nC1 Add Chapter 3\nC0 Start manuscript'],['git log --oneline opening-revision','C2 (opening-revision) Improve opening\nC1 Add Chapter 3\nC0 Start manuscript']],translation:'List the commits of one branch',
+ ...st(D,D,D,both,{main:'C3','opening-revision':'C2'},'main'),
+ notes:['Maya does not need to switch to opening-revision to see its commits.','C3 is only in the first list. C2 is only in the second list.','The words in parentheses are the labels at that commit: HEAD and the branch names.']});
+step({title:'See all branches as a graph',
+ intro:'With `--graph --all`, Git draws the commit graph in the terminal.',
+ terminal:[['git log --oneline --graph --all','* C3 (HEAD -> main) Revise map\n| * C2 (opening-revision) Improve opening\n|/\n* C1 Add Chapter 3\n* C0 Start manuscript']],translation:'Draw the commits of all branches',
+ ...st(D,D,D,both,{main:'C3','opening-revision':'C2'},'main'),
+ notes:['`--all` shows the commits of all branches, not only of the current branch.','`--graph` draws the lines of the history on the left. Each `*` is a commit.','Read it from the bottom to the top. The oldest commit is at the bottom.','It is the same graph as the picture above. In the terminal, time goes from bottom to top.']});
+
+// ---------------------------------------------------------------- Part 04 · Merge
+beginPart();
+step({title:'Bring both revisions together',
+ intro:'Maya merges opening-revision into main. The two branches changed different files, so Git combines them without help.',
+ terminal:[['git merge opening-revision',"Merge made by the 'ort' strategy.\n chapter-1.md | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)"]],translation:'Create the merge commit C4, which has two parents',
+ ...st(E,E,E,[...both,n4],{main:'C4','opening-revision':'C2'},'main'),exercise:'intro3',
+ notes:['C4 contains the dawn opening and the secret route.','Run `git merge` on the branch that receives the work. Here, that branch is main.','Git can open a text editor for the merge message. Save and close the editor to finish.','If main had no new commits, Git would only move the main pointer forward. That is a fast-forward (see Part 06).']});
+step({title:'See the merge in the log',
+ intro:'Maya draws the graph again. The merge commit C4 joins the two lines.',
+ terminal:[['git log --oneline --graph --all',"*   C4 (HEAD -> main) Merge branch 'opening-revision'\n|\\\n| * C2 (opening-revision) Improve opening\n* | C3 Revise map\n|/\n* C1 Add Chapter 3\n* C0 Start manuscript"]],translation:'Draw the commits of all branches',
+ ...st(E,E,E,[...both,n4],{main:'C4','opening-revision':'C2'},'main'),
+ notes:['C4 has two lines going down from it: its two parents, C3 and C2.','Git wrote the message of C4 itself: “Merge branch \'opening-revision\'”.','opening-revision still points to C2. The merge moved only main.']});
+
+// ---------------------------------------------------------------- Part 05 · Conflicts
+beginPart();
+info({title:'When does Git report a merge conflict?',
+ intro:'Git compares files line by line. Two branches can change the same file and still merge without help. It depends on which lines they changed.',
+ body:table(['The two branches changed …','What Git does','Example'],[
+  ['different files','No conflict. Git takes both changes.','Part 04: Chapter 1 on one branch, Chapter 2 on the other.'],
+  ['the same file, but lines that are not next to each other','No conflict. Git puts both changes into the file.','One branch changes the heading of a long chapter. The other branch adds a line at its end.'],
+  ['the same line, in the same way','No conflict. The two changes are equal.','Both branches correct the same spelling mistake.'],
+  ['the same line, in different ways','Conflict. Git stops and asks you to decide.','This part: both branches change line 3 of Chapter 2.'],
+  ['lines directly next to each other','Conflict. Git cannot keep the two changes apart.','One branch changes line 2. The other branch changes line 3.'],
+  ['a file that one branch deleted and the other branch edited','Conflict. Git asks whether to keep the file.','One branch deletes Chapter 3. The other branch adds a sentence to it.']])+
+  ibox('REMEMBER',ul(['A conflict is not an error. It is a question that only a person can answer.','“No conflict” means only that the lines did not collide. Git does not understand the text. Read the result of every merge.','Small commits and short-lived branches make conflicts less frequent and easier to resolve.']))});
+const c4={main:'C4','route-revision':'C4'},c5={main:'C4','route-revision':'C5'};
+step({title:'Start a second experiment',
+ intro:'Maya wants to try a different wording for the route sentence. She creates a new branch at C4 and switches to it.',
+ terminal:[['git switch -c route-revision',"Switched to a new branch 'route-revision'"]],translation:'Create the branch route-revision and check it out',
+ ...st(E,E,E,[k0],c4,'route-revision'),trunc:true,
+ notes:['`git switch -c` creates a branch and switches to it in one step.','Both branches point to C4. The files do not change.','The graph shows only C4 and the newer commits. The earlier commits still exist.']});
+step({title:'Change the route sentence on the branch',
+ intro:'On route-revision, Maya changes line 3 of Chapter 2: the route is now marked in silver.',
+ command:'Edit chapter-2.md',translation:'The working copy changes',
+ ...st(silver,E,E,[k0],c4,'route-revision'),trunc:true,
+ notes:['Only one line changes: “A secret route was marked.”']});
+step({title:'Commit the silver wording',
+ intro:'Maya stages the file and commits it, as in Part 02.',
+ terminal:[['git add chapter-2.md',''],['git commit -m "Mark the route in silver"','[route-revision C5] Mark the route in silver\n 1 file changed, 1 insertion(+), 1 deletion(-)']],translation:'Stage the file, then save it on route-revision',
+ ...st(silver,silver,silver,[k0,k1],c5,'route-revision'),trunc:true,
+ notes:['route-revision moves to the new commit C5. main stays at C4.']});
+step({title:'Switch back to main',
+ intro:'Maya returns to main. Chapter 2 shows the wording of C4 again: the route has no color.',
+ terminal:[['git switch main',"Switched to branch 'main'"]],translation:'Check out main (C4)',
+ ...st(E,E,E,[k0,k1],c5,'main'),trunc:true,
+ notes:['The silver wording is saved in C5, on route-revision.']});
+step({title:'Change the same sentence on main',
+ intro:'On main, Maya changes the same line in a different way: the route is now marked in gold.',
+ command:'Edit chapter-2.md',translation:'The working copy changes',
+ ...st(gold,E,E,[k0,k1],c5,'main'),trunc:true,
+ notes:['This is line 3 of Chapter 2, the same line that C5 changed on route-revision.']});
+step({title:'Two branches changed the same line',
+ intro:'Maya commits on main. Now C5 says “in silver” and C6 says “in gold”, in the same line of the same file.',
+ terminal:[['git add chapter-2.md',''],['git commit -m "Mark the route in gold"','[main C6] Mark the route in gold\n 1 file changed, 1 insertion(+), 1 deletion(-)']],translation:'Stage the file, then save it on main',
+ ...st(gold,gold,gold,kb,kr,'main'),trunc:true,
+ notes:['The two branches have diverged, as in Part 03.','This time, both branches changed the same line. Git cannot know which wording Maya wants.']});
+step({title:'Git asks Maya to decide',
+ intro:'Maya merges route-revision into main. The merge stops before it creates a commit. Git writes conflict markers into Chapter 2.',
+ terminal:[['git merge route-revision','Auto-merging chapter-2.md\nCONFLICT (content): Merge conflict in chapter-2.md\nAutomatic merge failed; fix conflicts and then commit the result.']],translation:'The merge stops with a conflict',
+ ...st(conflict,[gold[0],null,gold[2]],gold,kb,kr,'main'),trunc:true,merging:true,context:'Merge in progress',
+ notes:['From `<<<<<<< HEAD` to `=======` is the line of main. From `=======` to `>>>>>>>` is the line of route-revision.','Line 2, “A map lay on the table.”, has no markers, because no branch changed it.','main still points to C6. No merge commit exists yet.','To cancel the merge and go back to C6: `git merge --abort`']});
+step({title:'Choose the final wording',
+ intro:'Maya writes one combined sentence and deletes the three marker lines.',
+ command:'Edit chapter-2.md',translation:'Resolve the conflict by hand',
+ ...st(J,[gold[0],null,gold[2]],gold,kb,kr,'main'),trunc:true,merging:true,context:'Merge in progress',
+ notes:['Maya can keep one version, keep both, or write new text.','The edit alone does not tell Git that the conflict is resolved.']});
+step({title:'Mark the chapter as resolved',
+ intro:'Maya stages the resolved file.',
+ terminal:[['git add chapter-2.md','']],translation:'Tell Git that the conflict is resolved',
+ ...st(J,J,gold,kb,kr,'main'),trunc:true,merging:true,context:'Merge in progress',
+ notes:['`git status` lists the files that still have conflicts.','Resolve every conflict before you commit.']});
+step({title:'Finish the merge',
+ intro:'The commit C7 records the final wording and joins the two lines of history.',
+ terminal:[['git commit -m "Resolve route wording"','[main C7] Resolve route wording']],translation:'Complete the merge',
+ ...st(J,J,J,[...kb,k3],{main:'C7','route-revision':'C5'},'main'),trunc:true,context:'Merge complete',
+ notes:['C7 is a merge commit. It has two parents: C6 and C5.','The gold version and the silver version are still in the history.']});
+
+// ---------------------------------------------------------------- Part 06 · Rebase (a side example)
+beginPart();
+const rb={main:'C3','opening-revision':'C2′'};
+step({title:'Go back to the two diverged branches',
+ intro:'Imagine that Maya did not merge in Part 04. main is at C3 (the secret route). opening-revision is at C2 (the dawn opening). Maya switches to opening-revision.',
+ terminal:[['git switch opening-revision',"Switched to branch 'opening-revision'"]],translation:'Check out the branch that will move',
+ ...st(C,C,C,both,{main:'C3','opening-revision':'C2'},'opening-revision'),exercise:'intro4',context:'Side example',
+ notes:['Rebase is a second way to combine two branches. For one pair of branches, use merge or rebase, not both.','Run `git rebase` on the branch that you want to move.']});
+step({title:'Replay the commit on top of main',
+ intro:'Git copies the change of C2 and applies it on top of C3. The copy is the new commit C2′.',
+ terminal:[['git rebase main','Successfully rebased and updated refs/heads/opening-revision.']],translation:'Make opening-revision start from C3',
+ ...st(E,E,E,[n0,n1,oldC2,n3,r4],rb,'opening-revision'),exercise:'intro4',context:'Side example',ghost:true,
+ notes:['C2′ contains the dawn opening and the secret route.','C2′ is a new commit with a new ID. No branch points to the old C2 now.','Do not rebase commits that other people already have, unless the team agrees.']});
+step({title:'Switch back to main',
+ intro:'main still points to C3. On main, Chapter 1 has the earlier wording.',
+ terminal:[['git switch main',"Switched to branch 'main'"]],translation:'Check out main (C3)',
+ ...st(D,D,D,[n0,n1,n3,r4],rb,'main'),context:'Side example',
+ notes:['opening-revision contains both changes. main does not have the dawn opening yet.']});
+step({title:'Move main forward',
+ intro:'Maya merges the rebased branch into main. C3 is an ancestor of C2′, so Git only moves the main pointer.',
+ terminal:[['git merge opening-revision','Updating C3..C2′\nFast-forward\n chapter-1.md | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)']],translation:'Fast-forward main to C2′',
+ ...st(E,E,E,[n0,n1,n3,r4],{main:'C2′','opening-revision':'C2′'},'main'),context:'Side example',
+ notes:['Git creates no merge commit here.','The history is one straight line. `git log --oneline --graph` would show one column of `*`.','Compare with Part 04: the files are the same as in C4, but the history has a different shape.']});
+
+// ---------------------------------------------------------------- Part 07 · Publish on GitHub
+beginPart();
+const pubNodes=[k0,k1,k2,k3],pubRefs={main:'C7','route-revision':'C5'};
+const pub=o=>step({...st(J,J,J,pubNodes,pubRefs,'main'),trunc:true,...o});
+pub({title:'Return to the main story',
+ intro:'The rebase was a side example. The main story continues at C7, the commit that resolved the route conflict.',
+ command:'Continue at C7',translation:'No Git command',
+ notes:['The book exists only on Maya’s computer.','Maya is the only author so far.']});
+pub({title:'Create an empty repository on GitHub',
+ intro:'On github.com, Maya creates a public repository named island-book. She leaves README, license and .gitignore unchecked.',
+ command:'GitHub → New repository → Create repository',translation:'Create an empty online repository',
+ at:'original',actor:'Maya',
+ places:{maya:'main → C7',original:'Empty'},gh:{orig:{snap:none,main:null}},
+ notes:['Git is the tool on your computer. GitHub is a website that stores repositories online.','The new repository must be empty, so that Maya can push her existing history into it.','No chapter files are on GitHub yet.']});
+pub({title:'Connect the local repository to GitHub',
+ intro:'Maya’s repository does not know that the GitHub repository exists. She saves its address, and gives the address a short name: origin.',
+ terminal:[['git remote add origin '+ORIG,'']],translation:'Save the address under the name origin',
+ anatomy:[['git remote add','save the address of another copy'],['origin','the short name for it; you choose the name'],[ORIG,'the address of the repository on GitHub']],
+ places:{maya:'main → C7',original:'Empty'},gh:{orig:{snap:none,main:null}},
+ notes:['A remote is another copy of the repository, at an address that Git can reach. Here, it is the repository on GitHub.','Why a name? So that later commands are short: `git push origin main` instead of the long address.','origin is not a special Git word. It is the usual name for the main online copy. A repository can have more than one remote (Part 08 adds a second one).','This command uploads nothing. To list the remotes and their addresses: `git remote -v`']});
+pub({title:'Publish the manuscript',
+ intro:'Maya pushes main and its history to GitHub.',
+ terminal:[['git push -u origin main','To '+ORIG+"\n * [new branch]      main -> main\nbranch 'main' set up to track 'origin/main'."]],translation:'Upload main, and remember where it goes',
+ anatomy:[['git push','upload commits'],['-u','remember this destination for the branch'],['origin','to which remote'],['main','which branch']],
+ refs:{...pubRefs,'origin/main':'C7'},
+ places:{maya:'main → C7',original:'main → C7'},gh:{orig:{snap:J,main:'C7'}},
+ notes:['GitHub now has every commit of main.','`origin/main` is Maya’s local record of where main is on GitHub.','`-u` links the local main to `origin/main`. After that, a plain `git push` is enough for this branch.','route-revision stays on Maya’s computer, because she did not push it.']});
+
+// ---------------------------------------------------------------- Part 08 · Fork-based collaboration
+beginPart();
+const forkBase={main:'C7','origin/main':'C7'},lhLocal={...forkBase,lighthouse:'C8'},lhPushed={...lhLocal,'origin/lighthouse':'C8'};
+const origC7={snap:J,main:'C7'},origC9={snap:K,main:'C9'};
+const forkC7={snap:J,main:'C7'},forkLH={snap:J,main:'C7',lighthouse:true},forkC9={snap:K,main:'C9',lighthouse:true};
+const fk=o=>step({trunc:true,...o});
+fk({title:'Leo wants to contribute',
+ intro:'The book is public on GitHub. Leo can read it, but he has no write access to Maya’s repository.',
+ command:'Open github.com/maya/island-book',translation:'Read access is not write access',
+ ...st(J,J,J,[f0],forkBase,'main'),at:'original',actor:'Leo',
+ places:{maya:'main → C7',leo:'Nothing yet',original:'main → C7'},gh:{orig:origC7},
+ notes:['A fork is a copy of a repository on GitHub, under another account.','A fork is not a branch. Git has no fork command: the fork is a GitHub feature.','The graph shows only C7 and the newer commits. The earlier commits still exist.']});
+fk({title:'Fork the book on GitHub',
+ intro:'Leo clicks Fork. GitHub creates leo/island-book, his own online copy of the repository.',
+ command:'GitHub → Fork → Create fork',translation:'Copy the repository to Leo’s account',
+ ...st(none,none,none,[],{},null),local:'leo',notCloned:true,at:'fork',actor:'Leo',
+ places:{maya:'main → C7',leo:'Nothing yet',original:'main → C7',fork:'main → C7'},gh:{orig:origC7,fork:forkC7},
+ notes:['The original repository does not change.','GitHub remembers that leo/island-book is a fork of maya/island-book.','The fork is on GitHub only. Leo’s computer has nothing yet.']});
+fk({title:'Clone the fork',
+ intro:'Leo downloads his fork to his computer.',
+ terminal:[['git clone '+FORK,"Cloning into 'island-book'...\nReceiving objects: 100%, done.\nResolving deltas: 100%, done."],['cd island-book','']],translation:'Create Leo’s local repository',
+ ...st(J,J,J,[f0],forkBase,'main'),local:'leo',
+ places:{maya:'main → C7',leo:'main → C7',original:'main → C7',fork:'main → C7'},gh:{orig:origC7,fork:forkC7},
+ notes:['`git clone` copies a repository, with its whole history, to your computer.','It also saves the address that it copied from, under the name origin. On Leo’s computer, origin is his fork.','Leo now has his own `.git` folder, staging area and working copy.']});
+info({title:'A fork and a clone are two different copies',
+ intro:'Leo made two copies of the book. The fork is a copy on GitHub. The clone is a copy on his computer. They have different purposes.',
+ body:table(['','Fork','Clone'],[
+  ['Where is the copy?','On GitHub, under your own account','On your computer'],
+  ['How do you make it?','With the Fork button on the GitHub website. It is a GitHub feature.','With the command `git clone <address>`. It is a Git command.'],
+  ['What is copied?','The repository with its history','The repository with its history'],
+  ['Why do you make it?','To have an online copy that you may push to, when you have no write access to the original','To have the files on your computer, so that you can edit them and commit'],
+  ['What does it stay connected to?','The original on GitHub. You can open a pull request from the fork to the original.','The repository that you cloned. Git saves its address under the name origin.'],
+  ['Can you edit files in it?','Not with your editor. It is online.','Yes. This is where you work.']])+
+  cols(ibox('WHEN YOU NEED WHICH',ul(['Your own repository, or one where you have write access: clone it. You need no fork.','Someone else’s repository, without write access: fork it, then clone your fork. This is what Leo does.'])),
+       ibox('LEO’S THREE COPIES',ul(['The original: maya/island-book on GitHub. Leo can read it.','His fork: leo/island-book on GitHub. Leo can push to it.','His clone: the folder island-book on his computer. Leo edits and commits here.'])))});
+fk({title:'Add the original as a second remote',
+ intro:'Leo’s clone knows only his fork (origin). He also saves the address of Maya’s original repository, under the name upstream.',
+ terminal:[['git remote add upstream '+ORIG,'']],translation:'Save the address of the original under the name upstream',
+ anatomy:[['git remote add','save the address of another copy'],['upstream','the short name; the usual name for the original of a fork'],[ORIG,'the address of Maya’s original']],
+ ...st(J,J,J,[f0],forkBase,'main'),local:'leo',
+ places:{maya:'main → C7',leo:'main → C7',original:'main → C7',fork:'main → C7'},gh:{orig:origC7,fork:forkC7},
+ notes:['origin = Leo’s fork. upstream = Maya’s original.','Leo needs upstream later, to download what Maya merges into the original.','This command downloads nothing and changes no files.']});
+fk({title:'Create a branch for the new sentence',
+ intro:'Leo creates a branch for his change and switches to it.',
+ terminal:[['git switch -c lighthouse',"Switched to a new branch 'lighthouse'"]],translation:'Create a branch and check it out',
+ ...st(J,J,J,[f0],{...forkBase,lighthouse:'C7'},'lighthouse'),local:'leo',
+ places:{maya:'main → C7',leo:'lighthouse → C7',original:'main → C7',fork:'main → C7'},gh:{orig:origC7,fork:forkC7},
+ notes:['Leo works on a branch, not on main. His main stays the same as the original.']});
+fk({title:'Write the lighthouse sentence',
+ intro:'Leo adds a sentence to Chapter 3, on a new line.',
+ command:'Edit chapter-3.md',translation:'Only Leo’s working copy changes',
+ ...st(K,J,J,[f0],{...forkBase,lighthouse:'C7'},'lighthouse'),local:'leo',
+ places:{maya:'main → C7',leo:'lighthouse → C7 + an edit',original:'main → C7',fork:'main → C7'},gh:{orig:origC7,fork:forkC7},
+ notes:['GitHub does not have this edit.']});
+fk({title:'Stage the edit',
+ intro:'Leo selects the changed chapter for the next commit.',
+ terminal:[['git add chapter-3.md','']],translation:'Copy the changed file into the staging area',
+ ...st(K,K,J,[f0],{...forkBase,lighthouse:'C7'},'lighthouse'),local:'leo',
+ places:{maya:'main → C7',leo:'lighthouse → C7 + a staged edit',original:'main → C7',fork:'main → C7'},gh:{orig:origC7,fork:forkC7},
+ notes:['The staging area is on Leo’s computer only.']});
+fk({title:'Commit the edit',
+ intro:'Leo saves the new version on his branch.',
+ terminal:[['git commit -m "Add lighthouse"','[lighthouse C8] Add lighthouse\n 1 file changed, 1 insertion(+)']],translation:'Create C8 on Leo’s computer',
+ ...st(K,K,K,[f0,f1],lhLocal,'lighthouse'),local:'leo',
+ places:{maya:'main → C7',leo:'lighthouse → C8',original:'main → C7',fork:'main → C7'},gh:{orig:origC7,fork:forkC7},
+ notes:['C8 exists only on Leo’s computer.','On GitHub, the original and the fork still have main at C7.']});
+fk({title:'Push the branch to the fork',
+ intro:'Leo uploads his branch to his own repository on GitHub.',
+ terminal:[['git push -u origin lighthouse','To '+FORK+"\n * [new branch]      lighthouse -> lighthouse\nbranch 'lighthouse' set up to track 'origin/lighthouse'."]],translation:'Upload C8 to Leo’s fork',
+ ...st(K,K,K,[f0,f1],lhPushed,'lighthouse'),local:'leo',
+ places:{maya:'main → C7',leo:'lighthouse → C8',original:'main → C7',fork:'main → C7, lighthouse → C8'},gh:{orig:origC7,fork:forkLH},
+ notes:['Leo can push to his fork, because it is his. He cannot push to Maya’s original.','The original repository still does not have C8.']});
+fk({title:'Open a pull request',
+ intro:'On GitHub, Leo asks Maya to merge his branch into the main branch of the original.',
+ command:'GitHub → Compare & pull request → Create pull request',translation:'From leo:lighthouse into maya:main',
+ ...st(K,K,K,[f0,f1],lhPushed,'lighthouse'),local:'leo',at:'original',actor:'Leo',links:[VIDEO],
+ places:{maya:'main → C7',leo:'lighthouse → C8',original:'main → C7 + pull request',fork:'main → C7, lighthouse → C8'},gh:{orig:origC7,fork:forkLH,pr:{status:'Open'}},
+ notes:['A pull request is a request on GitHub: “please merge my branch into your branch”. It is not the command `git pull`.','The pull request is in the original repository, where Maya can review it.','Leo can also open it from the terminal, with the tool `gh`. The next screen shows how.']});
+info({title:'The same step from the terminal: gh pr create',links:[VIDEO],
+ intro:'A pull request is a GitHub feature, so the `git` command cannot open one. GitHub has its own command-line tool for that: `gh`.',
+ body:cols(
+  ibox('LEO OPENS THE PULL REQUEST WITH gh',iterm('$ gh pr create --repo maya/island-book --base main --head leo:lighthouse \\\n      --title "Add lighthouse" --body "Adds one sentence to Chapter 3."\nCreating pull request for leo:lighthouse into main in maya/island-book\n\nhttps://github.com/maya/island-book/pull/1')+
+   table(['Piece of the command','What it means'],[['`gh pr create`','open a pull request'],['`--repo maya/island-book`','in which repository: the original'],['`--base main`','into which branch'],['`--head leo:lighthouse`','from which branch: lighthouse in Leo’s fork'],['`--title`, `--body`','the title and the description']])+
+   '<p>'+fmt('Plain `gh pr create` also works. Then `gh` asks for each of these in turn.')+'</p>'),
+  ibox('WHAT IS gh?',ul(['`gh` is the GitHub CLI: a second tool, separate from `git`. You install it separately, and sign in once with `gh auth login`.','It does from the terminal what you otherwise do on the GitHub website.','The result is the same pull request #1. Leo can use the website or `gh`.','Part 09 compares `git` and `gh`.']))+
+  ibox('MAYA’S SIDE, ALSO WITH gh',iterm('$ gh pr view 1\n$ gh pr diff 1\n$ gh pr merge 1 --merge')+ul(['`gh pr view` shows the pull request. `gh pr diff` shows the proposed edit.','`gh pr merge 1 --merge` does what the button Merge pull request does.']))+
+  '<p><a target="_blank" rel="noopener" href="'+VIDEO[1]+'">'+esc(VIDEO[0])+' ↗</a></p>')});
+fk({title:'Maya reviews the proposal',
+ intro:'Maya opens the Files changed tab of the pull request and reads the new sentence.',
+ command:'GitHub → Pull request → Files changed',translation:'Read the proposed edit before you accept it',
+ ...st(J,J,J,[f0],forkBase,'main'),at:'original',actor:'Maya',links:[VIDEO],
+ places:{maya:'main → C7',leo:'lighthouse → C8',original:'main → C7 + pull request',fork:'main → C7, lighthouse → C8'},gh:{orig:origC7,fork:forkLH,pr:{status:'Open · Maya reviews'}},
+ notes:['The main branch of the original is still at C7.','Maya can write comments, ask for changes, or approve.','Review every change before you merge it, especially a change that an AI wrote.']});
+fk({title:'Maya accepts the contribution',
+ intro:'Maya clicks Merge pull request. GitHub creates the merge commit C9 on the main branch of the original.',
+ command:'GitHub → Merge pull request → Confirm merge',translation:'The main branch of the original moves to C9',
+ ...st(J,J,J,[f0],forkBase,'main'),at:'original',actor:'Maya',links:[VIDEO],
+ places:{maya:'main → C7',leo:'lighthouse → C8',original:'main → C9',fork:'main → C7, lighthouse → C8'},gh:{orig:origC9,fork:forkLH,pr:{status:'Merged',merged:true}},
+ notes:['The original repository now has the lighthouse sentence.','Maya’s computer, Leo’s computer and Leo’s fork still have main at C7.']});
+fk({title:'Maya pulls the merged version',
+ intro:'The merge happened on GitHub, so Maya’s computer does not have it. She downloads the new commits with `git pull`.',
+ terminal:[['git pull --ff-only origin main','From https://github.com/maya/island-book\n   C7..C9            main       -> origin/main\nUpdating C7..C9\nFast-forward\n chapter-3.md | 1 +']],translation:'Move Maya’s local main to C9',
+ ...st(K,K,K,[f0,f1,f2],{main:'C9','origin/main':'C9'},'main'),
+ places:{maya:'main → C9',leo:'lighthouse → C8',original:'main → C9',fork:'main → C7, lighthouse → C8'},gh:{orig:origC9,fork:forkLH,pr:{status:'Merged',merged:true}},
+ notes:['`git pull` is the opposite direction of `git push`. It does two things: it downloads the new commits, and it brings them into the current branch.','`origin main`: from the remote origin, the branch main. On Maya’s computer, origin is the original repository.','`--ff-only`: only move the pointer forward. If that is not possible, stop and change nothing.']});
+fk({title:'Leo switches back to main',
+ intro:'Leo’s local main is still at C7. It does not have the lighthouse sentence.',
+ terminal:[['git switch main',"Switched to branch 'main'\nYour branch is up to date with 'origin/main'."]],translation:'Check out Leo’s local main (C7)',
+ ...st(J,J,J,[f0,f1],lhPushed,'main'),local:'leo',
+ places:{maya:'main → C9',leo:'main → C7',original:'main → C9',fork:'main → C7, lighthouse → C8'},gh:{orig:origC9,fork:forkLH,pr:{status:'Merged',merged:true}},
+ notes:['C8 is still saved on the branch lighthouse.','“Up to date with origin/main” compares with Leo’s fork, not with the original.']});
+fk({title:'Leo pulls from upstream',
+ intro:'Leo downloads the merged version from Maya’s original repository.',
+ terminal:[['git pull --ff-only upstream main','From https://github.com/maya/island-book\n * [new branch]      main       -> upstream/main\nUpdating C7..C9\nFast-forward\n chapter-3.md | 1 +']],translation:'Move Leo’s local main to C9',
+ ...st(K,K,K,[f0,f1,f2],{...lhPushed,main:'C9','upstream/main':'C9'},'main'),local:'leo',
+ places:{maya:'main → C9',leo:'main → C9',original:'main → C9',fork:'main → C7, lighthouse → C8'},gh:{orig:origC9,fork:forkLH,pr:{status:'Merged',merged:true}},
+ notes:['This command changes Leo’s local main. It does not change his fork on GitHub.','`origin/main`, the main branch of the fork, is still at C7.']});
+const endRefs={main:'C9','origin/main':'C9','upstream/main':'C9',lighthouse:'C8','origin/lighthouse':'C8'};
+const endPlaces={maya:'main → C9',leo:'main → C9',original:'main → C9',fork:'main → C9, lighthouse → C8'};
+const endGh={orig:origC9,fork:forkC9,pr:{status:'Merged',merged:true}};
+fk({title:'Leo updates his fork',
+ intro:'Leo pushes his updated main to his fork on GitHub.',
+ terminal:[['git push origin main','To '+FORK+'\n   C7..C9  main -> main']],translation:'Move the main branch of the fork to C9',
+ ...st(K,K,K,[f0,f1,f2],endRefs,'main'),local:'leo',
+ places:endPlaces,gh:endGh,
+ notes:['Both computers and both GitHub repositories now have main at C9.','GitHub also has a Sync fork button. It updates the main branch of the fork without a command.','Optional: Leo can now delete the branch lighthouse, because its commit C8 is part of main. On his computer: `git branch -d lighthouse`. On his fork: `git push origin --delete lighthouse`.']});
+
+// ---------------------------------------------------------------- Part 09 · Applying Git to AI-assisted projects
+beginPart();
+fk({title:'Use the same habits with AI',
+ intro:'Maya and Leo now share the same book. Use the same steps when an AI tool edits your project.',
+ command:'Branch → Review the diff → Stage → Commit → Push → Pull request',translation:'Small changes that a person reviews',
+ ...st(K,K,K,[f0,f1,f2],endRefs,'main'),local:'leo',you:true,
+ places:endPlaces,gh:endGh,
+ notes:['Work on a branch, not on main. The AI can create the branch: the next screen shows how to make it do that.','Ask the AI which files it changed. Read the diff (`git diff`) before you commit.','Commit small changes often. Then you can go back to any earlier version.','Test and review before you merge.','Never commit secrets, such as passwords or API keys.']});
+info({title:'Make the AI follow these habits',
+ intro:'An AI coding tool such as Claude Code can run Git commands for you. You decide how it works. There are three ways to tell it.',
+ body:'<div class="cols3">'+
+  ibox('1 · SAY IT IN YOUR REQUEST',iterm('Create a new branch named add-search.\nMake the change on that branch.\nDo not commit to main.')+ul(['The simplest way. You must remember to say it each time.']))+
+  ibox('2 · WRITE A RULE IN CLAUDE.md',iterm('## Git rules\n- Before you change files, create a new\n  branch. Never commit to main.\n- Commit small changes, each with a\n  clear message.\n- Do not push or merge without asking me.')+ul(['`CLAUDE.md` is a file in the project folder. Claude Code reads it at the start of every session.','The rule then applies to every request, and to everyone who works on the project.']))+
+  ibox('3 · PUT THE STEPS IN A SKILL',ul(['A skill is a saved set of instructions for one kind of task, for example “start a new feature”.','Claude Code loads it when the task needs it.','Use it for a longer procedure: create the branch, make the change, run the tests, open the pull request.']))+'</div>'+
+  ibox('YOU STILL REVIEW',ul(['The AI does the typing. You stay responsible for what goes into the history.','Check with `git status`, `git diff` and `git log --oneline` what it did, and read the pull request before you merge it.']))});
+info({title:'git commands and gh commands',links:[VIDEO],
+ intro:'These screens used two command-line tools. They are different programs, from different makers, for different work.',
+ body:cols(
+  table(['','`git`','`gh`'],[
+   ['What is it?','The version control tool','The GitHub CLI: GitHub’s command-line tool'],
+   ['Who makes it?','The Git open-source project','The company GitHub'],
+   ['How do you get it?','You install Git. Check with `git --version`.','You install it separately. Check with `gh --version`. Sign in once with `gh auth login`.'],
+   ['Where does it work?','On your computer, and with any Git host: GitHub, GitLab, Bitbucket','With GitHub only'],
+   ['What is it for?','Commits, branches, merges, push and pull','What you otherwise do on the GitHub website: repositories, forks, pull requests, issues'],
+   ['Examples','`git add`, `git commit`, `git switch`, `git merge`, `git push`, `git pull`','`gh repo create`, `gh repo fork`, `gh pr create`, `gh pr merge`, `gh issue list`']]),
+  ibox('THE WEBSITE STEPS OF THIS STORY, WITH gh',table(['Step on the GitHub website','The same with `gh`'],[
+   ['Part 07: create the repository, connect it, push','`gh repo create island-book --public --source=. --remote=origin --push`'],
+   ['Part 08: fork the original and clone the fork','`gh repo fork maya/island-book --clone`'],
+   ['Part 08: open the pull request','`gh pr create`'],
+   ['Part 08: read the proposed edit','`gh pr view 1` and `gh pr diff 1`'],
+   ['Part 08: merge the pull request','`gh pr merge 1 --merge`']])+
+   ul(['There is no `git pr` command and no `git fork` command. Pull requests and forks belong to GitHub, not to Git.','You never need `gh`. Everything that it does, you can do on the website.','AI coding tools such as Claude Code can run both `git` and `gh` for you.'])))});
+
+slides.push({kind:'summary',part:parts.length});
+
+// ---------------------------------------------------------------- Questions, one screen for each part
+// t: mc (multiple choice, with options o) | tf (true or false) | fill (fill in the blank) | short (short answer)
+const quiz=[
+ [ // Part 01
+  {t:'mc',q:'What does `git init` do?',o:['It uploads the folder to GitHub.','It creates the hidden folder `.git`, which makes the folder a repository.','It saves the first commit.','It makes a backup copy of the folder.'],a:'b. `git init` only creates the `.git` folder. It saves no files and uploads nothing.'},
+  {t:'fill',q:'A project folder whose history Git records is called a ____.',a:'A repository.'},
+  {t:'tf',q:'True or false: after `git init`, Git has saved the files that were already in the folder.',a:'False. The files are untracked. Git saves them only after `git add` and `git commit`.'},
+  {t:'short',q:'`git status` lists chapter-1.md under “Untracked files”. What does untracked mean?',a:'Git has no saved version and no staged version of the file. The file is in the folder, but Git does not record its history yet.'},
+  {t:'mc',q:'Which command can you run at any time, because it changes nothing?',o:['`git init`','`git add .`','`git status`','`git restore chapter-1.md`'],a:'c. `git status` only shows the state.'},
+  {t:'short',q:'Where does Git keep the history of the project, and what must you not do with that place?',a:'In the hidden folder `.git` inside the project folder. Do not edit it or delete it: Git manages it.'}
+ ],
+ [ // Part 02
+  {t:'mc',q:'What does `git add chapter-1.md` do?',o:['It creates a commit that contains the file.','It copies the current version of the file into the staging area.','It uploads the file to GitHub.','It creates the file.'],a:'b. The staging area holds the content of the next commit. `git add` creates no commit.'},
+  {t:'fill',q:'`git commit` saves the content of the ____ ____. It does not save every edit in the folder.',a:'The staging area.'},
+  {t:'short',q:'Maya runs `git add chapter-3.md`, then edits the file again, then runs `git commit`. Which version is in the commit, and why?',a:'The version from the moment that `git add` ran. The staging area keeps that version, and the commit saves the staging area. The later edit stays in the working copy only.'},
+  {t:'mc',q:'Maya edited a file and did not stage it. Which command shows this edit?',o:['`git diff --staged`','`git log --oneline`','`git diff`','`git status --staged`'],a:'c. Plain `git diff` compares the working copy with the staging area: the edits that are not staged.'},
+  {t:'short',q:'Which two places does each command compare: `git diff`, `git diff --staged`, `git diff HEAD`?',a:'`git diff`: the working copy with the staging area. `git diff --staged`: the staging area with the last commit. `git diff HEAD`: the working copy with the last commit.'},
+  {t:'short',q:'In the output of `git diff`, what does a line that starts with `-` mean? With `+`? With a space?',a:'`-`: the line is in the old version only (removed). `+`: the line is in the new version only (added). A space: the line is the same in both versions.'},
+  {t:'fill',q:'`git log --____` prints one line for each commit: the short ID and the message.',a:'`git log --oneline`. It helps because many commits fit on one screen.'},
+  {t:'tf',q:'True or false: to name a commit, you must type all 40 characters of its ID.',a:'False. Type the first characters: at least 4, and enough that no other commit in the repository starts the same way. Git itself shows 7.'},
+  {t:'short',q:'What does `git restore chapter-3.md` do, and why does it need care?',a:'It copies the staged version back into the working file. The unstaged edits in that file are deleted, and Git cannot bring them back.'}
+ ],
+ [ // Part 03
+  {t:'mc',q:'What is a branch?',o:['A second copy of the project folder','A pointer to a commit, which can move','A copy of the repository on GitHub','A commit with two parents'],a:'b. A branch is a pointer. Creating one copies no files.'},
+  {t:'short',q:'What is HEAD?',a:'Git’s marker for where you are now. It points to the checked-out branch, and through that branch to a commit. A new commit goes after that commit, and the checked-out branch moves to it.'},
+  {t:'tf',q:'True or false: `git branch opening-revision` creates the branch and switches to it.',a:'False. It only creates the branch. HEAD stays on the current branch. `git switch opening-revision` switches. `git switch -c opening-revision` does both.'},
+  {t:'short',q:'Name two commands that tell you which branch you are on.',a:'Any two of: `git branch --show-current` (only the name), `git branch` (all branches, `*` marks the current one), `git status` (first line).'},
+  {t:'mc',q:'Maya is on opening-revision and commits. Which branch pointer moves?',o:['Only main','Only opening-revision','Both','Neither'],a:'b. A commit moves only the checked-out branch. main stays where it was.'},
+  {t:'short',q:'After `git switch main`, Chapter 1 shows the old wording again. Is the new wording lost?',a:'No. It is saved in the commit C2, on the branch opening-revision. Git changed the files in the folder to match main.'},
+  {t:'fill',q:'`git log --oneline --graph --____` draws the commits of every branch, not only of the current branch.',a:'`--all`. `--graph` draws the lines; `--all` includes every branch.'}
+ ],
+ [ // Part 04
+  {t:'mc',q:'How many parents does the merge commit C4 have?',o:['None','One','Two','One for each file'],a:'c. Two: C3 (from main) and C2 (from opening-revision).'},
+  {t:'short',q:'Maya wants the work of opening-revision in main. On which branch must she be when she runs `git merge opening-revision`?',a:'On main. You run `git merge` on the branch that receives the work.'},
+  {t:'tf',q:'True or false: after the merge, the branch opening-revision is deleted.',a:'False. It still points to C2. The merge moved only main.'},
+  {t:'mc',q:'Why could Git do this merge without help?',o:['Because the branches had the same number of commits','Because the two branches changed different files','Because Maya made both branches','Because main is the older branch'],a:'b. The changes did not touch the same lines, so Git took both.'},
+  {t:'short',q:'What is a fast-forward?',a:'A merge in which Git only moves the branch pointer forward and creates no merge commit. It is possible when the receiving branch has no commits of its own since the two branches split.'},
+  {t:'short',q:'In `git log --oneline --graph --all`, how do you recognize a merge commit?',a:'Two lines go down from it, one to each parent. Its message usually starts with “Merge branch”.'}
+ ],
+ [ // Part 05
+  {t:'mc',q:'Which case gives a merge conflict?',o:['Two branches change different files.','Two branches change the same file, at lines far from each other.','Two branches change the same line in different ways.','One branch has more commits than the other.'],a:'c. Git compares line by line. It stops only when both branches changed the same lines, or lines next to each other.'},
+  {t:'tf',q:'True or false: when two branches change the same file, Git always reports a conflict.',a:'False. If the changed lines are not the same and not next to each other, Git puts both changes into the file.'},
+  {t:'short',q:'Explain the three marker lines `<<<<<<< HEAD`, `=======` and `>>>>>>> route-revision`.',a:'From `<<<<<<< HEAD` to `=======` are the lines of the current branch (main). From `=======` to `>>>>>>> route-revision` are the lines of the branch that is merged in. You must delete all three marker lines.'},
+  {t:'fill',q:'To resolve a conflict: edit the file and delete the markers, then run `git ____`, then run `git ____`.',a:'`git add` (it tells Git that the file is resolved), then `git commit` (it finishes the merge).'},
+  {t:'tf',q:'True or false: when the merge stops with a conflict, the merge commit already exists.',a:'False. The merge is in progress. main still points to C6. The merge commit is created by `git commit`, after the conflict is resolved.'},
+  {t:'fill',q:'To cancel a merge that stopped with a conflict: `git merge --____`.',a:'`git merge --abort`. It goes back to the state before the merge.'},
+  {t:'short',q:'Must Maya choose one of the two versions?',a:'No. She can keep one, keep both, or write new text. Git accepts whatever is in the file when she runs `git add`.'}
+ ],
+ [ // Part 06
+  {t:'mc',q:'After `git rebase main` on opening-revision, what is C2′?',o:['The same commit as C2, moved','A new commit with a new ID, which has the change of C2 on top of C3','A merge commit with two parents','A copy of C3'],a:'b. Rebase makes a copy of the commit. The copy has a new ID.'},
+  {t:'mc',q:'On which branch do you run `git rebase main`?',o:['On main','On the branch that you want to move','On any branch','On a new branch'],a:'b. Maya is on opening-revision, and that branch moves.'},
+  {t:'tf',q:'True or false: here, merge (Part 04) and rebase give the same files but a different history.',a:'True. Both results have the dawn opening and the secret route. Merge gives a merge commit with two parents. Rebase gives one straight line.'},
+  {t:'short',q:'Why must you not rebase commits that other people already have?',a:'Rebase replaces the commits by copies with new IDs. The other people still have the old commits, so their history and yours no longer match.'},
+  {t:'fill',q:'After the rebase, `git merge opening-revision` on main creates no merge commit. Git only moves the pointer. This is a ____-____.',a:'A fast-forward.'}
+ ],
+ [ // Part 07
+  {t:'mc',q:'Which sentence is correct?',o:['Git and GitHub are two names for the same thing.','Git is a website. GitHub is the tool on your computer.','Git is the tool on your computer. GitHub is a website that stores repositories online.','GitHub is needed to make commits.'],a:'c. You can use Git without GitHub.'},
+  {t:'short',q:'In `git remote add origin https://github.com/maya/island-book.git`, what is origin? Is it a special Git word?',a:'It is the short name that Maya gives to the address. It is not special: it is the usual name for the main online copy. The name makes later commands short, such as `git push origin main`.'},
+  {t:'tf',q:'True or false: `git remote add origin <address>` uploads the commits to GitHub.',a:'False. It only saves the address. `git push` uploads.'},
+  {t:'fill',q:'`git push -u ____ ____` uploads the branch main to the remote named origin.',a:'`git push -u origin main`. First the remote, then the branch.'},
+  {t:'short',q:'What does `-u` do in `git push -u origin main`?',a:'It links the local branch main to `origin/main`. After that, a plain `git push` is enough for this branch.'},
+  {t:'mc',q:'After the push, the branch route-revision is not on GitHub. Why?',o:['GitHub accepts only one branch.','Maya pushed only main. A branch goes to GitHub only when you push it.','The branch was merged, so Git deleted it.','The repository is public.'],a:'b. `git push -u origin main` uploads only main.'},
+  {t:'short',q:'What is `origin/main` on Maya’s computer?',a:'Her local record of where the branch main is on the remote origin. It is updated when she pushes or pulls.'}
+ ],
+ [ // Part 08
+  {t:'mc',q:'Where is a fork?',o:['On your computer','On GitHub, under your own account','Inside the original repository, as a branch','In the `.git` folder'],a:'b. A fork is an online copy, made with the Fork button. A clone is the copy on your computer.'},
+  {t:'short',q:'Give two differences between a fork and a clone.',a:'For example: a fork is on GitHub and a clone is on your computer; a fork is made with a GitHub button and a clone with the Git command `git clone`; you edit files in the clone, not in the fork.'},
+  {t:'fill',q:'On Leo’s computer, origin is the name of ____, and upstream is the name of ____.',a:'origin: his fork (leo/island-book). upstream: Maya’s original (maya/island-book).'},
+  {t:'tf',q:'True or false: a pull request is the same thing as `git pull`.',a:'False. A pull request is a request on GitHub to merge a branch. `git pull` is a Git command that downloads commits and brings them into the current branch.'},
+  {t:'short',q:'Why does Leo make his change on the branch lighthouse and not on main?',a:'So that his main stays the same as the original. The pull request then contains only this one change, and Leo can later update main from the original without problems.'},
+  {t:'mc',q:'Maya just clicked Merge pull request. Which places have the commit C9 now?',o:['All four places','Only the original repository on GitHub','The original and Maya’s computer','The original and Leo’s fork'],a:'b. The merge happened on GitHub. Each computer gets C9 with `git pull`, and the fork gets it with `git push` or Sync fork.'},
+  {t:'short',q:'Which two things does `git pull` do?',a:'It downloads the new commits from the remote, and it brings them into the current branch.'},
+  {t:'mc',q:'Which tool can open a pull request from the terminal?',o:['`git`','`gh`','Both','Neither: only the website can'],a:'b. `gh pr create`. `git` has no command for pull requests, because they are a GitHub feature.'},
+  {t:'short',q:'Leo cannot push to maya/island-book. How does his sentence still get into Maya’s book?',a:'He pushes his branch to his own fork and opens a pull request from the fork to the original. Maya reviews it and merges it.'}
+ ],
+ [ // Part 09
+  {t:'short',q:'Name three habits to keep when an AI tool edits your project.',a:'For example: work on a branch and not on main; read the diff before you commit; commit small changes often; test and review before you merge; never commit secrets.'},
+  {t:'mc',q:'Which of these is a `gh` command, not a `git` command?',o:['`push`','`merge`','`pr create`','`clone`'],a:'c. `gh pr create`. (`gh` also has a `gh repo clone`, but `push`, `merge` and `clone` are Git commands.)'},
+  {t:'tf',q:'True or false: `gh` works with every Git host, such as GitLab.',a:'False. `gh` works with GitHub only. `git` works with every Git host.'},
+  {t:'short',q:'Give two ways to make the AI create a branch before it changes files.',a:'Say it in the request. Or write it as a rule in `CLAUDE.md`, so that it applies to every session. Or put the steps in a skill.'},
+  {t:'fill',q:'Never commit ____, such as passwords or API keys.',a:'Secrets. A commit stays in the history, and a pushed commit can be read by everyone who can read the repository.'},
+  {t:'short',q:'The AI wrote the code and made the commit. Who is responsible for what is in the history?',a:'You are. Check with `git status`, `git diff` and `git log --oneline` what it did, and read the pull request before you merge it.'}
+ ]
+];
+parts.forEach((p,i)=>slides.push({kind:'quiz',part:i}));
+
+// ====================================================================================================
+// RENDER
+// ====================================================================================================
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const partStart=p=>slides.findIndex(d=>d.kind==='divider'&&d.part===p);
+const colors={main:'#59d5b1',branch:'#c4a0ff',remote:'#69baff',ghost:'#243247'};
+let pos=0;
+
+function renderAction(d){
+ const at=d.at||d.local,web=at==='original'||at==='fork';
+ const person=d.actor||(at==='leo'?'Leo':'Maya'),cls=d.you?'web':person.toLowerCase();
+ document.body.dataset.actor=cls;
+ $('actor').className='actor '+cls;
+ $('actor').textContent=d.you?'You':person+(d.terminal?' · in the terminal':web?' · on the GitHub website':'');
+ $('translation').textContent=d.translation;
+ $('acthint').textContent=d.terminal?'example output':'';
+ $('command').hidden=!!d.terminal;
+ $('command').textContent=d.command||'';
+ $('anatomy').hidden=!d.anatomy;
+ $('anatomy').innerHTML=d.anatomy?d.anatomy.map(([c,m])=>'<span><code>'+esc(c)+'</code><small>'+esc(m)+'</small></span>').join(''):'';
+ const t=$('terminal'),entries=d.terminal;
+ t.hidden=!entries;
+ if(!entries){t.innerHTML='';return;}
+ const lc=line=>line.startsWith('CONFLICT')||line.startsWith('Automatic merge failed')?'term-error':line.startsWith('+')&&!line.startsWith('+++')?'term-plus':line.startsWith('-')&&!line.startsWith('---')?'term-minus':'';
+ t.innerHTML=entries.map(([cmd,out])=>
+  '<div class="term-block"><div class="term-cmd">$ '+esc(cmd)+'</div>'+
+  (out?out.split('\n').map(line=>'<div class="term-out '+lc(line)+'">'+(esc(line)||'&nbsp;')+'</div>').join('')
+      :'<div class="term-out term-silent">(The command prints nothing when it succeeds.)</div>')+'</div>').join('');
+}
+
+// Mark the words of one copy of a chapter that another copy on the same screen does not have.
+function wordTokens(s){return s.match(/[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*|\s+|[^\s]/gu)||[];}
+function differingTokens(a,b){
+ const x=a.map((t,i)=>({t,i})).filter(o=>!/^\s+$/.test(o.t));
+ const y=b.filter(t=>!/^\s+$/.test(t));
+ const dp=Array.from({length:x.length+1},()=>Array(y.length+1).fill(0));
+ for(let i=x.length-1;i>=0;i--)for(let j=y.length-1;j>=0;j--)dp[i][j]=x[i].t===y[j]?1+dp[i+1][j+1]:Math.max(dp[i+1][j],dp[i][j+1]);
+ const unmatched=new Set(x.map(o=>o.i));let i=0,j=0;
+ while(i<x.length&&j<y.length){if(x[i].t===y[j]){unmatched.delete(x[i].i);i++;j++;}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++;}
+ return unmatched;
+}
+function chapterText(v,i,d){
+ const copies=[d.work[i],d.index[i],d.committed[i],d.gh?.orig?.snap[i],d.gh?.fork?.snap[i]].filter(x=>typeof x==='string');
+ const other=[...new Set(copies)].filter(x=>x!==v);
+ if(!other.length)return esc(v);
+ const tokens=wordTokens(v),marked=new Set();
+ for(const o of other)for(const k of differingTokens(tokens,wordTokens(o)))marked.add(k);
+ for(let k=1;k<tokens.length-1;k++)if(/^\s+$/.test(tokens[k])&&marked.has(k-1)&&marked.has(k+1))marked.add(k);
+ let out='',open=false;
+ for(let k=0;k<tokens.length;k++){const on=marked.has(k);if(on&&!open)out+='<mark class="copy-diff">';if(!on&&open)out+='</mark>';out+=esc(tokens[k]);open=on;}
+ return out+(open?'</mark>':'');
+}
+
+// The strip of places, in the order in which they exchange commits:
+// Maya's computer <-> the original on GitHub <-> Leo's fork on GitHub <-> Leo's computer.
+function renderPlaces(d){
+ const el=$('places'),p=d.places,g=d.gh||{},at=d.at||d.local;
+ el.hidden=!p;
+ if(!p){el.innerHTML='';return;}
+ const order=['maya','original','fork','leo'].filter(k=>p[k]!==undefined);
+ const computer=k=>k==='maya'||k==='leo';
+ el.style.gridTemplateColumns=order.map(k=>computer(k)?'minmax(0,.7fr)':'minmax(0,1.3fr)').join(' ');
+ const body=v=>{const h=v.indexOf('\n');return h<0?v:v.slice(h+1);};   // the chapter text without its heading line
+ el.innerHTML=order.map(k=>{
+  const head=(at===k?'▶ ':'');
+  if(computer(k)){
+   const empty=p[k]==='Nothing yet';
+   return '<div class="place '+k+(at===k?' active':'')+'"><strong>'+head+(k==='maya'?'Maya’s computer':'Leo’s computer')+'</strong>'+
+    (empty?'<p>No copy of the book yet</p>':'<small>Checked out:</small><p>'+esc(p[k])+'</p>')+
+    (d.local===k&&!d.notCloned?'<small>▼ This folder is shown below</small>':'')+'</div>';
+  }
+  const r=k==='original'?g.orig:g.fork;
+  let h='<div class="place web'+(at===k?' active':'')+'"><strong>'+head+'GitHub · '+(k==='original'?'maya/island-book <span class="sub">(the original)</span>':'leo/island-book <span class="sub">(Leo’s fork)</span>')+'</strong>';
+  if(!r.main)h+='<p>Empty: no commits and no files yet</p>';
+  else{
+   h+='<small>main → '+esc(r.main)+(r.lighthouse?' · lighthouse → C8 · the files on main:':'')+'</small>';
+   h+=r.snap.map((v,i)=>v===null?'':'<div class="rfile"><span class="filename">'+names[i]+'</span><span>'+body(chapterText(v,i,d))+'</span></div>').join('');
+   if(r.lighthouse)h+='<div class="rextra"><b>On the branch lighthouse</b>, chapter-3.md says: The crew set sail. <mark class="copy-diff">A lighthouse guided them.</mark></div>';
+  }
+  if(k==='original'&&g.pr)h+='<div class="pr"><div class="pr-title">Pull request #1 · Add lighthouse<span class="pr-status'+(g.pr.merged?' merged':'')+'">'+esc(g.pr.status)+'</span></div>'+
+   '<div class="pr-meta">from leo:lighthouse into maya:main</div>'+
+   (g.pr.merged?'':'<div class="pr-diff">  The crew set sail.\n<ins>+ A lighthouse guided them.</ins></div>')+'</div>';
+  return h+'</div>';
+ }).join('');
+}
+
+function renderPanelHead(d){
+ const local=d.local,who=local==='maya'?'MAYA’S COMPUTER':'LEO’S COMPUTER';
+ $('localpanel').dataset.local=local;
+ $('localtitle').innerHTML='<span class="who '+local+'">'+who+'</span> · THE BOOK FOLDER';
+ $('graphwho').innerHTML='· <span class="who '+local+'">'+who+'</span>';
+ $('graphpanel').dataset.local=local;
+ $('later').hidden=!d.later;
+ const repo=!d.noRepo&&!d.notCloned;
+ $('branchchip').hidden=!repo;
+ $('branchchip').innerHTML=repo?'<small>Checked-out branch:</small> <b>'+esc(d.head===null?'main (no commits yet)':d.head)+'</b> <small>← HEAD</small>':'';
+ $('gitchip').hidden=!repo;
+ $('gitchip').className='gitchip'+(d.gitNew?' new':'');
+ $('gitchip').title='The hidden folder .git holds the history. Git manages it.';
+ $('gitchip').innerHTML=repo?'<svg width="18" height="15" viewBox="0 0 24 20" aria-hidden="true"><path d="M1 3h8l3 3h11v12H1z" fill="#ffd17a"/></svg>'+(d.gitNew?'New: the hidden folder .git':'.git'):'';
+ $('context').hidden=!d.context;$('context').textContent=d.context||'';
+}
+
+function renderFiles(d){
+ if(d.notCloned){$('files').innerHTML='<div class="nolocal">Leo has no copy of the book on his computer yet.<br>The fork exists only on GitHub.</div>';return;}
+ const areas=[d.work,d.index,d.committed];
+ const heads=['Working copy','Staging area','Last commit (HEAD)'];
+ const empty=['No files yet',d.noRepo?'No repository yet':'Nothing staged yet',d.noRepo?'No repository yet':'No commits yet'];
+ let h='<div class="files">'+heads.map((x,j)=>'<div><strong class="colhead">'+x+'</strong>'+(areas[j].every(v=>v===null)?'<p class="column-empty">'+empty[j]+'</p>':'')+'</div>').join('');
+ names.forEach((name,i)=>{
+  if(areas.every(a=>a[i]===null))return;
+  areas.forEach((arr,j)=>{
+   const v=arr[i];
+   if(v===null){
+    h+=j===1&&d.merging&&d.committed[i]!==null
+     ?'<div class="file conflict"><div class="fhead"><span class="filename">'+name+'</span><span class="state">Conflict</span></div><p>No staged version. Git keeps both versions until Maya resolves the conflict.</p></div>'
+     :'<div class="file-slot" aria-hidden="true"></div>';
+    return;
+   }
+   let status,cls='';
+   if(j===0){
+    if(d.noRepo)status='Ordinary file';
+    else if(v!==d.index[i]){
+     if(v.includes('<<<<<<<')){status='Conflict';cls='conflict';}
+     else if(d.index[i]===null&&d.committed[i]===null){status='Untracked';cls='changed';}
+     else if(d.index[i]===null){status='Edited · not staged yet';cls='changed';}
+     else{status='Unstaged edit';cls='changed';}
+    }else status=d.index[i]!==d.committed[i]?'Same as staged':'No changes';
+   }else if(j===1){
+    if(v!==d.committed[i]){status=d.committed[i]===null?'Staged · new file':'Staged change';cls='staged';}
+    else status='Same as last commit';
+   }else status='Saved in the history';
+   h+='<div class="file '+cls+'"><div class="fhead"><span class="filename">'+name+'</span><span class="state">'+esc(status)+'</span></div><p>'+chapterText(v,i,d)+'</p></div>';
+  });
+ });
+ $('files').innerHTML=h+'</div>';
+}
+
+function renderGraph(d){
+ let svg='<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#8191a8"/></marker></defs>';
+ if(!d.nodes.length)svg+='<text x="330" y="116" text-anchor="middle" fill="#aebdd3" font-size="19">'+(d.noRepo?'No repository yet':d.notCloned?'Leo has no local repository yet':'No commits yet')+'</text>';
+ if(d.trunc&&d.nodes.length){const n=d.nodes[0];svg+='<line x1="'+(n.x-68)+'" y1="'+n.y+'" x2="'+(n.x-30)+'" y2="'+n.y+'" stroke="#8191a8" stroke-width="3" stroke-dasharray="3 6"/><text x="'+(n.x-70)+'" y="'+(n.y-38)+'" fill="#aebdd3" font-size="12">earlier commits</text>';}
+ d.nodes.forEach(n=>n.parents.forEach(id=>{
+  const p=d.nodes.find(x=>x.id===id);if(!p)return;
+  const dx=p.x-n.x,dy=p.y-n.y,len=Math.hypot(dx,dy);
+  svg+='<line x1="'+(n.x+dx/len*25)+'" y1="'+(n.y+dy/len*25)+'" x2="'+(p.x-dx/len*28)+'" y2="'+(p.y-dy/len*28)+'" stroke="#8191a8" stroke-width="3"'+(n.lane==='ghost'?' stroke-dasharray="5 6" opacity=".7"':'')+' marker-end="url(#arrow)"/>';
+ }));
+ d.nodes.forEach(n=>{
+  const ghost=n.lane==='ghost';
+  svg+='<circle cx="'+n.x+'" cy="'+n.y+'" r="23" fill="'+colors[n.lane]+'" stroke="'+(ghost?'#8191a8':'#101827')+'" stroke-width="'+(ghost?2:3)+'"'+(ghost?' stroke-dasharray="5 5"':'')+'/><text x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" fill="'+(ghost?'#aebdd3':'#101827')+'" font-size="15" font-weight="bold">'+n.id+'</text>';
+  if(ghost){svg+='<text x="'+n.x+'" y="'+(n.y+44)+'" text-anchor="middle" fill="#aebdd3" font-size="12">old C2 · no branch</text>';return;}
+  if(d.head&&d.refs[d.head]===n.id)svg+='<circle cx="'+n.x+'" cy="'+n.y+'" r="28" fill="none" stroke="#ffd17a" stroke-width="3"/>';
+  Object.keys(d.refs).filter(r=>d.refs[r]===n.id).forEach((r,i)=>{
+   const label=r+(d.head===r?' * HEAD':''),w=label.length*8+14,x=Math.min(655-w,Math.max(5,n.x-w/2)),y=n.y+32+i*24;
+   const c=r.startsWith('origin/')||r.startsWith('upstream/')?colors.remote:r==='main'?colors.main:colors.branch;
+   svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="21" rx="5" fill="'+c+'"/><text x="'+(x+w/2)+'" y="'+(y+15)+'" font-size="13" text-anchor="middle" fill="#101827" font-weight="bold">'+esc(label)+'</text>';
+  });
+ });
+ const height=Math.max(240,...d.nodes.map(n=>n.y+55+24*Object.values(d.refs).filter(id=>id===n.id).length));
+ $('graph').setAttribute('viewBox','0 0 660 '+height);
+ $('graph').innerHTML=svg;
+ $('legend').innerHTML='<span><i class="dot" style="background:var(--main)"></i>commit made on main</span><span><i class="dot" style="background:var(--branch)"></i>commit made on another branch</span>'+
+  (d.part>=6?'<span><i class="dot" style="background:var(--remote)"></i>label of a branch on GitHub (origin/…, upstream/…)</span>':'')+
+  (d.ghost?'<span><i class="dot ghost"></i>old commit that no branch points to</span>':'')+
+  '<span><i class="dot ring"></i>HEAD = the checked-out commit</span>';
+}
+
+function renderStep(d){
+ const p=parts[d.part];
+ $('section').innerHTML='Part '+pad(d.part+1)+' · '+esc(p.title)+(p.side?' <span class="side">· side example</span>':'');
+ $('title').textContent=d.title;
+ $('intro').innerHTML=fmt(d.intro);
+ renderAction(d);
+ renderPlaces(d);
+ renderPanelHead(d);
+ renderFiles(d);
+ renderGraph(d);
+ $('colhint').hidden=d.part>=6;   // from Part 07 on, the strip of places needs the room
+ $('diffkey').hidden=!$('stage').querySelector('#files mark.copy-diff, #places mark.copy-diff');
+ $('notes').innerHTML=d.notes.map(x=>'<li>'+fmt(x)+'</li>').join('');
+ $('morelinks').innerHTML=linkList(d);
+ const ex=$('exercise');
+ if(d.part===6||d.part===7){ex.href='https://docs.github.com/en/pull-requests';ex.textContent='GitHub documentation about pull requests ↗';}
+ else{ex.href='https://learngitbranching.js.org/'+(d.exercise?'?level='+d.exercise:'');ex.textContent=d.exercise?'The matching exercise in Learn Git Branching ↗':'Practice with Learn Git Branching ↗';}
+}
+
+function roadmap(current){
+ return '<aside class="roadmap"><h2>THE PARTS</h2>'+parts.map((p,i)=>
+  '<button class="road '+(i<current?'done':i===current?'current':'todo')+'" data-go="'+partStart(i)+'"><span class="n">'+pad(i+1)+'</span><span>'+esc(p.title)+(p.side?' <span class="tag">side example</span>':'')+'</span><span class="mark">'+(i<current?'✓':i===current?'◀ now':'')+'</span></button>').join('')+'</aside>';
+}
+const chips=list=>list.length?list.map(c=>'<code>'+esc(c)+'</code>').join(''):'<span>No new commands. This part uses the commands of the earlier parts.</span>';
+
+const qIndex=p=>slides.findIndex(d=>d.kind==='quiz'&&d.part===p);
+// The last screen of a part (a step or an explanation). Its footer links to the questions of the part.
+function lastOf(p){let k=-1;slides.forEach((d,i)=>{if((d.kind==='step'||d.kind==='info')&&d.part===p)k=i;});return k;}
+const linkList=d=>(d.links||[]).map(([t,u])=>'<a target="_blank" rel="noopener" href="'+esc(u)+'">'+esc(t)+' ↗</a>').join('');
+const QTYPE={mc:'Multiple choice',tf:'True or false',fill:'Fill in the blank',short:'Short answer'};
+
+function renderSpecial(d){
+ let h;
+ if(d.kind==='title'){
+  h='<div class="sp"><div><div class="eyebrow">The shared book · Git basics</div><h1 class="sp-title">Git, one page at a time</h1>'+
+   '<p class="sp-goal">Two authors write a book with Git and GitHub. Each screen shows one action and its result.</p>'+
+   '<div class="sp-box"><h2>THE PEOPLE</h2><div class="people"><div class="person maya"><strong>Maya</strong><p>She starts the book and owns the original repository.</p></div><div class="person leo"><strong>Leo</strong><p>He joins in Part 08 and proposes one new sentence.</p></div></div></div>'+
+   '<div class="sp-box"><h2>HOW TO READ A SCREEN</h2><ul><li>Top left: the action, and what the terminal prints.</li><li>Left: the three chapter files, in the working copy, the staging area and the last commit.</li><li>Right: the commit graph, and the points to remember.</li><li>Some screens explain one idea, with a table or a chart. The menu marks them with ⓘ.</li></ul></div>'+
+   '<div class="sp-box"><h2>HOW TO MOVE</h2><ul><li>→ or Space: next screen. ←: previous screen.</li><li>Shift + → or Shift + ←: next or previous part.</li><li>The menu at the top, or a part in the list on the right: jump there.</li><li>The last screen of each part has a link to the questions for that part. The answers are hidden until you ask for them.</li></ul></div></div>'+roadmap(-1)+'</div>';
+ }else if(d.kind==='summary'){
+  h='<div class="sum-wrap"><div class="eyebrow">The end</div><h1 class="sp-title">Summary: the commands of each part</h1><p class="sp-goal">Select a part to go back to it.</p><div class="sum-grid">'+
+   parts.map((p,i)=>'<button class="sum-card" data-go="'+partStart(i)+'"><div class="n">PART '+pad(i+1)+(p.side?' · SIDE EXAMPLE':'')+'</div><h3>'+esc(p.title)+'</h3><div class="chips">'+chips(p.commands)+'</div></button>').join('')+'</div>'+
+   '<div class="quiz-bar"><span>Questions for each part:</span>'+parts.map((p,i)=>'<button data-go="'+qIndex(i)+'">Part '+pad(i+1)+'</button>').join('')+'</div></div>';
+ }else if(d.kind==='info'){
+  const p=parts[d.part];
+  h='<div class="info"><div class="eyebrow">Part '+pad(d.part+1)+' · '+esc(p.title)+' <span class="side">· explanation</span></div><h1>'+esc(d.title)+'</h1><p class="info-intro">'+fmt(d.intro)+'</p>'+d.body+'</div>';
+ }else if(d.kind==='quiz'){
+  const p=parts[d.part],next=d.part+1<parts.length?partStart(d.part+1):-1;
+  h='<div class="info"><div class="eyebrow">Questions · Part '+pad(d.part+1)+' of '+pad(parts.length)+'</div><h1>Questions: '+esc(p.title)+'</h1>'+
+   '<p class="info-intro">Answer each question yourself first. Then show the answer and compare.</p>'+
+   '<div class="quiz-bar"><button data-go="'+lastOf(d.part)+'">← Back to the end of Part '+pad(d.part+1)+'</button><button id="showall">Show all answers</button>'+
+   (next>=0?'<button data-go="'+next+'">Continue with Part '+pad(d.part+2)+' →</button>':'<button data-go="'+slides.findIndex(x=>x.kind==='summary')+'">Go to the summary</button>')+'</div>'+
+   '<div class="qgrid">'+quiz[d.part].map((q,i)=>'<div class="q"><div class="qhead"><span class="qnum">'+(i+1)+'</span><span class="qtype">'+QTYPE[q.t]+'</span></div><p>'+fmt(q.q)+'</p>'+
+    (q.o?'<ol type="a">'+q.o.map(o=>'<li>'+fmt(o)+'</li>').join('')+'</ol>':'')+
+    '<button class="showans">Show answer</button><div class="ans" hidden><b>Answer:</b> '+fmt(q.a)+'</div></div>').join('')+'</div></div>';
+ }else{
+  const p=parts[d.part];
+  h='<div class="sp'+(p.side?' side':'')+'"><div><div class="sp-head"><div class="sp-num">'+pad(d.part+1)+'</div><div><div class="eyebrow">Part '+pad(d.part+1)+' of '+pad(parts.length)+(p.side?' <span class="side">· side example, not part of the main story</span>':'')+'</div><h1 class="sp-title">'+esc(p.title)+'</h1></div></div>'+
+   '<p class="sp-goal">'+esc(p.goal)+'</p>'+
+   '<div class="sp-box now"><h2>WHERE THE STORY IS NOW</h2><p>'+esc(p.now)+'</p></div>'+
+   '<div class="sp-box"><h2>IN THIS PART</h2><ul>'+p.points.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'+
+   '<div class="sp-box"><h2>COMMANDS</h2><div class="chips">'+chips(p.commands)+'</div></div></div>'+roadmap(d.part)+'</div>';
+ }
+ const el=$('special');
+ el.innerHTML=h;
+ el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+ // Question screens: one button for each answer, and one button for all the answers of the screen.
+ const answers=[...el.querySelectorAll('.ans')];
+ const show=(a,on)=>{a.hidden=!on;a.previousElementSibling.textContent=on?'Hide answer':'Show answer';};
+ el.querySelectorAll('.showans').forEach(b=>b.onclick=e=>{show(b.nextElementSibling,b.nextElementSibling.hidden);release(e);});
+ const all=el.querySelector('#showall');
+ if(all)all.onclick=e=>{const on=answers.some(a=>a.hidden);answers.forEach(a=>show(a,on));all.textContent=on?'Hide all answers':'Show all answers';release(e);};
+}
+
+function label(d){return d.kind==='title'?'Start':d.kind==='summary'?'Summary':d.kind==='quiz'?'Questions · Part '+pad(d.part+1):'Part '+pad(d.part+1)+' · '+parts[d.part].title;}
+const separates=d=>d.kind==='title'||d.kind==='divider'||d.kind==='summary';
+function render(){
+ const d=slides[pos],stage=d.kind==='step',sep=separates(d);
+ $('special').hidden=stage;$('stage').hidden=!stage;
+ $('special').classList.toggle('top',!stage&&!sep);
+ document.body.classList.toggle('special',sep);
+ document.body.classList.toggle('tight',stage&&d.part>=6);
+ document.body.classList.toggle('side',d.kind==='divider'&&!!parts[d.part].side);
+ if(stage)renderStep(d);else renderSpecial(d);
+ $('count').textContent=label(d)+' — screen '+(pos+1)+' of '+slides.length;
+ $('progress').style.width=(pos+1)/slides.length*100+'%';
+ $('prev').disabled=pos===0;$('next').disabled=pos===slides.length-1;
+ $('jump').value=String(pos);
+ const last=(stage||d.kind==='info')&&pos===lastOf(d.part);
+ $('qlink').hidden=!last;$('keyhint').hidden=last;
+ if(last){$('qlink').textContent='End of Part '+pad(d.part+1)+' · Go to its questions →';$('qlink').onclick=e=>{go(qIndex(d.part));release(e);};}
+ try{history.replaceState(null,'','#'+(pos+1));}catch(e){}
+ window.scrollTo(0,0);
+}
+function go(n){pos=Math.max(0,Math.min(slides.length-1,n));render();}
+// The first screen of the next part, or of the current or previous part. A question screen counts as a start.
+function goPart(dir){
+ const starts=slides.map((d,i)=>separates(d)||d.kind==='quiz'?i:-1).filter(i=>i>=0);
+ const target=dir>0?starts.find(i=>i>pos):[...starts].reverse().find(i=>i<pos);
+ if(target!==undefined)go(target);
+}
+function fromHash(){const n=parseInt(location.hash.slice(1),10);return n>=1&&n<=slides.length?n-1:null;}
+
+// The jump menu: one group for each part, and one group for the question screens.
+// The first entry of a part is its separator screen. An explanation screen has the mark ⓘ.
+let group=null,qgroup=null;
+slides.forEach((d,i)=>{
+ const o=document.createElement('option');o.value=String(i);
+ if(d.kind==='divider'){group=document.createElement('optgroup');group.label='Part '+pad(d.part+1)+' · '+parts[d.part].title+(parts[d.part].side?' (side example)':'');$('jump').append(group);o.textContent=pad(i+1)+' — ▸ Start of Part '+pad(d.part+1);group.append(o);}
+ else if(d.kind==='step'||d.kind==='info'){o.textContent=pad(i+1)+' — '+(d.kind==='info'?'ⓘ ':'')+d.title;group.append(o);}
+ else if(d.kind==='quiz'){if(!qgroup){qgroup=document.createElement('optgroup');qgroup.label='Questions';$('jump').append(qgroup);}o.textContent=pad(i+1)+' — Questions for Part '+pad(d.part+1)+' · '+parts[d.part].title;qgroup.append(o);}
+ else{o.textContent=pad(i+1)+' — '+(d.kind==='title'?'Start: how to use these screens':'Summary: the commands of each part');$('jump').append(o);}
+});
+
+// After a mouse click, give the focus back to the page, so that the arrow keys, Space and a
+// presentation clicker continue to work. (A click that the keyboard made keeps the focus.)
+const release=e=>{if(e.detail>0)e.currentTarget.blur();};
+$('prev').onclick=e=>{go(pos-1);release(e);};
+$('next').onclick=e=>{go(pos+1);release(e);};
+$('jump').onchange=e=>{go(+e.target.value);e.target.blur();};
+$('full').onclick=e=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.();release(e);};
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const tag=e.target.tagName;
+ if(tag==='SELECT')return;
+ if(tag==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+ // On a question screen, Space and the Page keys scroll the page, as in any long page.
+ const page=slides[pos].kind!=='quiz';
+ const next=e.key==='ArrowRight'||(page&&(e.key==='PageDown'||e.key===' ')),back=e.key==='ArrowLeft'||(page&&e.key==='PageUp');
+ if(next||back){e.preventDefault();if(e.shiftKey&&e.key.startsWith('Arrow'))goPart(next?1:-1);else go(pos+(next?1:-1));}
+ else if(e.key==='Home'){e.preventDefault();go(0);}
+ else if(e.key==='End'){e.preventDefault();go(slides.length-1);}
+});
+window.addEventListener('hashchange',()=>{const n=fromHash();if(n!==null&&n!==pos)go(n);});
+go(fromHash()??0);
+</script>
+</body>
+</html>
