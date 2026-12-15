@@ -1339,38 +1339,87 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="how-a-hook-is-configured" class="level2" data-number="63.3">
 <h2 data-number="63.3" class="anchored" data-anchor-id="how-a-hook-is-configured"><span class="header-section-number">63.3</span> How a hook is configured</h2>
-<p><span class="yr-asof">As of Nov 24, 2026 · Official docs: <a href="https://code.claude.com/docs/en/hooks#configuration">Hooks reference: Configuration</a></span></p>
-<p>Hooks live in a <code>"hooks"</code> section of a JSON settings file, in three levels:</p>
+<p><span class="yr-asof">As of Dec 15, 2026 · Official docs: <a href="https://code.claude.com/docs/en/hooks#configuration">Hooks reference: Configuration</a> · <a href="https://code.claude.com/docs/en/hooks-guide#filter-by-tool-name-and-arguments-with-the-if-field">Filter with the <code>if</code> field</a></span></p>
+<p>Hooks live in a <code>"hooks"</code> section of a JSON settings file, in three levels. The last level can have an extra filter, <code>"if"</code>:</p>
 <pre><code>"hooks"
- └── event name, e.g. "PostToolUse"                WHEN should it run?
-      └── matcher group: "matcher": "Edit|Write"   WHICH occurrences?
-           └── "hooks": [ handler, ... ]           WHAT should run?</code></pre>
-<p>This complete example appends a line to a log file in your home folder after every <code>Edit</code> or <code>Write</code>:</p>
+ └── event name, e.g. "PostToolUse"          WHEN should it run?
+      └── matcher group: "matcher": "Edit"   WHICH tool?
+           └── "hooks": [ handler, ... ]     WHAT should run?
+                └── "if": "Edit(*.md)"       WHICH uses of that tool? (optional)</code></pre>
+<p>This complete example has one matcher and two handlers. Each handler appends a line to its own log file in your home folder. Only the second handler has an <code>"if"</code>:</p>
 <div class="sourceCode" id="cb2"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"PostToolUse"</span><span class="fu">:</span> <span class="ot">[</span></span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"Edit|Write"</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"Edit"</span><span class="fu">,</span></span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"echo 'Claude changed a file' &gt;&gt; ~/claude-edits.log"</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"echo 'Claude edited a file' &gt;&gt; ~/claude-edits.log"</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"if"</span><span class="fu">:</span> <span class="st">"Edit(*.md)"</span><span class="fu">,</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"echo 'Claude edited a Markdown file' &gt;&gt; ~/claude-md.log"</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Claude Code checks the matcher first, and then each handler’s <code>"if"</code>:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>What Claude does</th>
+<th>Does the matcher <code>Edit</code> match?</th>
+<th>Does the <code>"if"</code> rule <code>Edit(*.md)</code> match?</th>
+<th>Which handlers run?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reads <code>notes.md</code> (the <code>Read</code> tool)</td>
+<td>No</td>
+<td>Not checked</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td>Edits <code>app.js</code> (the <code>Edit</code> tool)</td>
+<td>Yes</td>
+<td>No</td>
+<td>Only the first</td>
+</tr>
+<tr class="odd">
+<td>Edits <code>notes.md</code> (the <code>Edit</code> tool)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Both</td>
+</tr>
+</tbody>
+</table>
 <ul>
-<li><strong>Matcher.</strong> For tool events it is the tool’s name. <code>Edit|Write</code> means <code>Edit</code> <em>or</em> <code>Write</code>; <code>""</code>, <code>"*"</code>, or no matcher means every occurrence. Matchers are <strong>case-sensitive</strong> (<code>edit</code> matches nothing). Some events, such as <code>UserPromptSubmit</code> and <code>Stop</code>, ignore matchers.</li>
-<li><strong>Filter by permission rule.</strong> A handler can also carry an <code>"if"</code> field holding one permission rule, such as <code>"Bash(git *)"</code> or <code>"Edit(*.ts)"</code>. The hook then runs only when the tool call matches that rule. For example, this handler logs only <code>git</code> commands:</li>
+<li><strong>Matcher: which tool?</strong> For tool events, the matcher looks only at the tool’s <em>name</em>. It can’t see which file Claude edits. It applies to every handler in its group.
+<ul>
+<li><code>Edit|Write</code> means <code>Edit</code> <em>or</em> <code>Write</code>. <code>""</code>, <code>"*"</code>, or no matcher means every occurrence.</li>
+<li>Matchers are <strong>case-sensitive</strong> (<code>edit</code> matches nothing).</li>
+<li>Some events, such as <code>UserPromptSubmit</code> and <code>Stop</code>, ignore matchers.</li>
+</ul></li>
+<li><strong><code>"if"</code>: which uses of that tool?</strong> The <code>"if"</code> rule looks at the tool’s name <em>and</em> at what the tool works on: the file for <code>Edit</code>, or the command for <code>Bash</code>. It applies only to the handler that contains it. A handler without <code>"if"</code> runs every time the matcher matches.
+<ul>
+<li>The value is one permission rule: the tool’s name, then a pattern in parentheses. For example, with the matcher <code>Bash</code>, the rule <code>"Bash(git *)"</code> runs the handler only for <code>git</code> commands.</li>
+<li>It holds exactly one rule, so <code>|</code> doesn’t work here. For two rules, write two handlers.</li>
+<li>It works only on tool events, such as <code>PreToolUse</code> and <code>PostToolUse</code>. On an event such as <code>Stop</code>, a handler with <code>"if"</code> never runs.</li>
+<li>Treat it as a convenience filter, not a security boundary. To enforce a rule, use <a href="./060500-permissionsModesAndSafety-v001.html#allow-and-deny-rules">permission rules</a>.</li>
+</ul></li>
+<li><strong>Handler.</strong> What to run. Most hooks are <code>"type": "command"</code>, a shell command. Other types call a web address (<code>http</code>), a tool on an <a href="./070300-mcpServers-v001.html">MCP server</a> (<code>mcp_tool</code>), a Claude model for a yes/no decision (<code>prompt</code>), or a checking subagent (<code>agent</code>, experimental).</li>
 </ul>
-<div class="sourceCode" id="cb3"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"if"</span><span class="fu">:</span> <span class="st">"Bash(git *)"</span><span class="fu">,</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"echo 'Claude ran a git command' &gt;&gt; ~/claude-git.log"</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>The filter works only on tool events (<code>PreToolUse</code>, <code>PostToolUse</code>, <code>PostToolUseFailure</code>, <code>PermissionRequest</code>, <code>PermissionDenied</code>); on any other event, a hook with <code>"if"</code> never runs. Treat it as a convenience filter, not a security boundary: use permission rules themselves for hard enforcement. - <strong>Handler.</strong> What to run. Most hooks are <code>"type": "command"</code>, a shell command. Other types call a web address (<code>http</code>), a tool on an <a href="./070300-mcpServers-v001.html">MCP server</a> (<code>mcp_tool</code>), a Claude model for a yes/no decision (<code>prompt</code>), or a checking subagent (<code>agent</code>, experimental).</p>
 <p><strong>Where to put it.</strong> The file decides the hook’s scope (see <a href="./060700-dotClaudeFoldersAndSettings-v001.html">The .claude Folders and Settings Files</a>):</p>
 <table class="caption-top table">
 <colgroup>
@@ -1405,15 +1454,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>Plugins, skill and subagent files, and an organization’s managed settings can add hooks too; hooks from all sources are combined. If a file already has a <code>"hooks"</code> section, add new events <em>inside</em> it (JSON allows no comments or trailing commas). Or simply ask Claude: “add a hook to my user settings that …”.</p>
 <p><strong>What a hook receives.</strong> Claude Code sends the hook a JSON description of the event on its <strong>standard input</strong> (stdin). For a Bash command (shortened):</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"session_id"</span><span class="fu">:</span> <span class="st">"abc123"</span><span class="fu">,</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"cwd"</span><span class="fu">:</span> <span class="st">"/Users/maria/myproject"</span><span class="fu">,</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hook_event_name"</span><span class="fu">:</span> <span class="st">"PreToolUse"</span><span class="fu">,</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"tool_name"</span><span class="fu">:</span> <span class="st">"Bash"</span><span class="fu">,</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"tool_input"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"npm test"</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"session_id"</span><span class="fu">:</span> <span class="st">"abc123"</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"cwd"</span><span class="fu">:</span> <span class="st">"/Users/maria/myproject"</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hook_event_name"</span><span class="fu">:</span> <span class="st">"PreToolUse"</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"tool_name"</span><span class="fu">:</span> <span class="st">"Bash"</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"tool_input"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"npm test"</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Scripts usually read it with <strong><code>jq</code></strong>, a small command-line JSON tool (Mac: <code>brew install jq</code> if you use Homebrew; otherwise see <a href="https://jqlang.org/download/">jq’s download page</a>). On Windows, Claude Code runs command hooks in Git Bash (or PowerShell if Git Bash isn’t installed), so the Bash examples on this page work for Sam too (example 2 needs one small Windows change).</p>
 </section>
 <section id="three-useful-hooks" class="level2" data-number="63.4">
@@ -1426,6 +1475,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" aria-current="page">Mac</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false">Windows (Git Bash)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false">Linux</a></li></ul>
 <div class="tab-content" data-group="os">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
+<div class="sourceCode" id="cb4"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Notification"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">""</span><span class="fu">,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"osascript -e 'display notification </span><span class="ch">\"</span><span class="st">Claude Code needs your attention</span><span class="ch">\"</span><span class="st"> with title </span><span class="ch">\"</span><span class="st">Claude Code</span><span class="ch">\"</span><span class="st">'"</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>No notification? Run <code>osascript -e 'display notification "test"'</code> once, then in <strong>System Settings &gt; Notifications &gt; Script Editor</strong> turn on <strong>Allow Notifications</strong>.</p>
+</div>
+<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
 <div class="sourceCode" id="cb5"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Notification"</span><span class="fu">:</span> <span class="ot">[</span></span>
@@ -1434,16 +1501,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
 <span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"osascript -e 'display notification </span><span class="ch">\"</span><span class="st">Claude Code needs your attention</span><span class="ch">\"</span><span class="st"> with title </span><span class="ch">\"</span><span class="st">Claude Code</span><span class="ch">\"</span><span class="st">'"</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"powershell.exe -Command </span><span class="ch">\"</span><span class="st">[System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms'); [System.Windows.Forms.MessageBox]::Show('Claude Code needs your attention', 'Claude Code')</span><span class="ch">\"</span><span class="st">"</span></span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
 <span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
 <span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>No notification? Run <code>osascript -e 'display notification "test"'</code> once, then in <strong>System Settings &gt; Notifications &gt; Script Editor</strong> turn on <strong>Allow Notifications</strong>.</p>
+<p>This asks PowerShell to open a dialog box, which may appear behind your terminal window.</p>
 </div>
-<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
+<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
 <div class="sourceCode" id="cb6"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Notification"</span><span class="fu">:</span> <span class="ot">[</span></span>
@@ -1452,31 +1519,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"powershell.exe -Command </span><span class="ch">\"</span><span class="st">[System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms'); [System.Windows.Forms.MessageBox]::Show('Claude Code needs your attention', 'Claude Code')</span><span class="ch">\"</span><span class="st">"</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"notify-send 'Claude Code' 'Claude Code needs your attention'"</span></span>
 <span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
 <span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
 <span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
 <span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
 <span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
 <span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<p>This asks PowerShell to open a dialog box, which may appear behind your terminal window.</p>
-</div>
-<div id="tabset-1-3" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-3-tab">
-<div class="sourceCode" id="cb7"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Notification"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">""</span><span class="fu">,</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"notify-send 'Claude Code' 'Claude Code needs your attention'"</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>This needs the <code>notify-send</code> command, included with most Linux desktops. On Ubuntu, if it is missing, install it with <code>sudo apt install libnotify-bin</code>.</p>
 </div>
 </div>
@@ -1486,71 +1535,71 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="format-code-after-every-edit" class="level3" data-number="63.4.2">
 <h3 data-number="63.4.2" class="anchored" data-anchor-id="format-code-after-every-edit"><span class="header-section-number">63.4.2</span> 2. Format code after every edit</h3>
 <p>In a JavaScript project with Node.js (and <code>jq</code>) installed, this project hook in <code>.claude/settings.json</code> runs the <strong>Prettier</strong> code formatter on every file Claude edits or writes:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"PostToolUse"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"Edit|Write"</span><span class="fu">,</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"jq -r '.tool_input.file_path' | xargs npx prettier --write"</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"PostToolUse"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"Edit|Write"</span><span class="fu">,</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"jq -r '.tool_input.file_path' | xargs npx prettier --write"</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p><code>jq</code> pulls the edited file’s path out of the JSON input, and <code>xargs</code> hands it to Prettier, which rewrites the file in a consistent style. A successful hook shows nothing in the conversation; you see the result in the file.</p>
 <p>On Windows, Claude Code sends the path with backslashes (<code>C:\Users\sam\...</code>), and <code>xargs</code> treats backslashes as special and drops them, so Prettier can’t find the file. In his settings, Sam can use this handler (the innermost <code>{ ... }</code> object) instead, which passes the path through unchanged:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"npx prettier --write </span><span class="ch">\"</span><span class="st">$(jq -r '.tool_input.file_path')</span><span class="ch">\"</span><span class="st">"</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"npx prettier --write </span><span class="ch">\"</span><span class="st">$(jq -r '.tool_input.file_path')</span><span class="ch">\"</span><span class="st">"</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </section>
 <section id="block-edits-to-.env-files" class="level3" data-number="63.4.3">
 <h3 data-number="63.4.3" class="anchored" data-anchor-id="block-edits-to-.env-files"><span class="header-section-number">63.4.3</span> 3. Block edits to <code>.env</code> files</h3>
 <p>Save the official example script as <code>.claude/hooks/protect-files.sh</code> in your project:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># protect-files.sh</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="va">INPUT</span><span class="op">=</span><span class="va">$(</span><span class="fu">cat</span><span class="va">)</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="va">FILE_PATH</span><span class="op">=</span><span class="va">$(</span><span class="bu">echo</span> <span class="st">"</span><span class="va">$INPUT</span><span class="st">"</span> <span class="kw">|</span> <span class="ex">jq</span> <span class="at">-r</span> <span class="st">'.tool_input.file_path // empty'</span><span class="va">)</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Normalize Windows backslash separators so the patterns below match</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="va">FILE_PATH</span><span class="op">=</span><span class="st">"</span><span class="va">${FILE_PATH</span><span class="op">//</span><span class="dt">\\</span><span class="op">/</span>/<span class="va">}</span><span class="st">"</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="va">PROTECTED_PATTERNS</span><span class="op">=</span><span class="va">(</span><span class="st">".env"</span> <span class="st">"package-lock.json"</span> <span class="st">".git/"</span><span class="va">)</span></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pattern <span class="kw">in</span> <span class="st">"</span><span class="va">${PROTECTED_PATTERNS</span><span class="op">[@]</span><span class="va">}</span><span class="st">"</span><span class="kw">;</span> <span class="cf">do</span></span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">[[</span> <span class="st">"</span><span class="va">$FILE_PATH</span><span class="st">"</span> <span class="ot">==</span> <span class="pp">*</span><span class="st">"</span><span class="va">$pattern</span><span class="st">"</span><span class="pp">*</span> <span class="kw">]];</span> <span class="cf">then</span></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">"Blocked: </span><span class="va">$FILE_PATH</span><span class="st"> matches protected pattern '</span><span class="va">$pattern</span><span class="st">'"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">exit</span> 2</span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">fi</span></span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> 0</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/bin/bash</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># protect-files.sh</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="va">INPUT</span><span class="op">=</span><span class="va">$(</span><span class="fu">cat</span><span class="va">)</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="va">FILE_PATH</span><span class="op">=</span><span class="va">$(</span><span class="bu">echo</span> <span class="st">"</span><span class="va">$INPUT</span><span class="st">"</span> <span class="kw">|</span> <span class="ex">jq</span> <span class="at">-r</span> <span class="st">'.tool_input.file_path // empty'</span><span class="va">)</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Normalize Windows backslash separators so the patterns below match</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="va">FILE_PATH</span><span class="op">=</span><span class="st">"</span><span class="va">${FILE_PATH</span><span class="op">//</span><span class="dt">\\</span><span class="op">/</span>/<span class="va">}</span><span class="st">"</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="va">PROTECTED_PATTERNS</span><span class="op">=</span><span class="va">(</span><span class="st">".env"</span> <span class="st">"package-lock.json"</span> <span class="st">".git/"</span><span class="va">)</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pattern <span class="kw">in</span> <span class="st">"</span><span class="va">${PROTECTED_PATTERNS</span><span class="op">[@]</span><span class="va">}</span><span class="st">"</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="kw">[[</span> <span class="st">"</span><span class="va">$FILE_PATH</span><span class="st">"</span> <span class="ot">==</span> <span class="pp">*</span><span class="st">"</span><span class="va">$pattern</span><span class="st">"</span><span class="pp">*</span> <span class="kw">]];</span> <span class="cf">then</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">echo</span> <span class="st">"Blocked: </span><span class="va">$FILE_PATH</span><span class="st"> matches protected pattern '</span><span class="va">$pattern</span><span class="st">'"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">exit</span> 2</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  <span class="cf">fi</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="cf">done</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> 0</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>If the file path contains a protected pattern, the script writes a reason to <strong>stderr</strong> (the error-message channel; <code>&gt;&amp;2</code> sends <code>echo</code>’s text there) and exits with code <code>2</code>, which means “block”. On a Mac, make it executable (the docs list this step for macOS and Linux):</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x .claude/hooks/protect-files.sh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x .claude/hooks/protect-files.sh</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Register it in <code>.claude/settings.json</code> as a <code>PreToolUse</code> hook, so it runs <em>before</em> every <code>Edit</code> or <code>Write</code>. <code>$CLAUDE_PROJECT_DIR</code> is an <a href="./020700-environmentVariables-v001.html">environment variable</a> holding your project’s root folder:</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"PreToolUse"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"Edit|Write"</span><span class="fu">,</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"</span><span class="ch">\"</span><span class="st">$CLAUDE_PROJECT_DIR</span><span class="ch">\"</span><span class="st">/.claude/hooks/protect-files.sh"</span></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"PreToolUse"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"Edit|Write"</span><span class="fu">,</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"</span><span class="ch">\"</span><span class="st">$CLAUDE_PROJECT_DIR</span><span class="ch">\"</span><span class="st">/.claude/hooks/protect-files.sh"</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Now, when Claude tries to edit <code>.env</code>, Claude Code cancels the edit and passes the <code>Blocked: ...</code> message to Claude, which can change its approach. Test the script without Claude by piping in fake event JSON:</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">'{"tool_name":"Edit","tool_input":{"file_path":".env"}}'</span> <span class="kw">|</span> <span class="ex">.claude/hooks/protect-files.sh</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">'{"tool_name":"Edit","tool_input":{"file_path":".env"}}'</span> <span class="kw">|</span> <span class="ex">.claude/hooks/protect-files.sh</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="va">$?</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Output:</p>
 <pre><code>Blocked: .env matches protected pattern '.env'
 2</code></pre>
@@ -1634,13 +1683,13 @@ Deeper dive: JSON output for finer control
 <div id="callout-3" class="callout-3-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Instead of exiting 2, a hook can exit 0 and print a JSON object. For example, a <code>PreToolUse</code> hook can deny a call and explain why:</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hookSpecificOutput"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"hookEventName"</span><span class="fu">:</span> <span class="st">"PreToolUse"</span><span class="fu">,</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"permissionDecision"</span><span class="fu">:</span> <span class="st">"deny"</span><span class="fu">,</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"permissionDecisionReason"</span><span class="fu">:</span> <span class="st">"Use rg instead of grep for better performance"</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hookSpecificOutput"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"hookEventName"</span><span class="fu">:</span> <span class="st">"PreToolUse"</span><span class="fu">,</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"permissionDecision"</span><span class="fu">:</span> <span class="st">"deny"</span><span class="fu">,</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"permissionDecisionReason"</span><span class="fu">:</span> <span class="st">"Use rg instead of grep for better performance"</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p><code>permissionDecision</code> can also be <code>"allow"</code> (skip the permission prompt) or <code>"ask"</code> (show it as usual); <code>"allow"</code> never overrides deny or ask rules in your settings. Other events use other fields: <code>Stop</code> hooks use <code>"decision": "block"</code> with a <code>"reason"</code>, and <code>PermissionRequest</code> hooks return a <code>decision</code> object. Use one approach per hook: exit code 2, or exit 0 with JSON.</p>
 </div>
 </div>
@@ -1689,20 +1738,20 @@ Deeper dive: prompt hooks, agent hooks, and <code>/goal</code>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A <code>prompt</code> hook sends your question plus the event data to a Claude model, which answers <code>{"ok": true}</code> or <code>{"ok": false, "reason": "..."}</code>. On <code>Stop</code>, <code>"ok": false</code> makes Claude keep working, with the reason as its next instruction:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Stop"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"prompt"</span><span class="fu">,</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"prompt"</span><span class="fu">:</span> <span class="st">"Check if all tasks are complete. If not, respond with {</span><span class="ch">\"</span><span class="st">ok</span><span class="ch">\"</span><span class="st">: false, </span><span class="ch">\"</span><span class="st">reason</span><span class="ch">\"</span><span class="st">: </span><span class="ch">\"</span><span class="st">what remains to be done</span><span class="ch">\"</span><span class="st">}."</span></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
-<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Stop"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"prompt"</span><span class="fu">,</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"prompt"</span><span class="fu">:</span> <span class="st">"Check if all tasks are complete. If not, respond with {</span><span class="ch">\"</span><span class="st">ok</span><span class="ch">\"</span><span class="st">: false, </span><span class="ch">\"</span><span class="st">reason</span><span class="ch">\"</span><span class="st">: </span><span class="ch">\"</span><span class="st">what remains to be done</span><span class="ch">\"</span><span class="st">}."</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>An <code>agent</code> hook (experimental) starts a subagent that can read files and run commands, for example to verify that tests pass before Claude stops. The built-in <code>/goal</code> command is a shortcut for a session-only prompt-based <code>Stop</code> hook (see <a href="./060900-workingEffectively-v001.html">Working Effectively with Claude Code</a>). To prevent endless loops, Claude Code overrides a <code>Stop</code> hook after it blocks eight times in a row.</p>
 </div>
 </div>
@@ -1713,6 +1762,7 @@ Deeper dive: prompt hooks, agent hooks, and <code>/goal</code>
 <ul>
 <li>A hook runs your command at a lifecycle event, every time; CLAUDE.md instructions are only requests.</li>
 <li>Configuration = event → matcher → handler, in a settings file whose location sets the scope.</li>
+<li>The matcher chooses the tool by its name. A handler’s optional <code>"if"</code> narrows that to certain files or commands.</li>
 <li>In <code>PreToolUse</code>, <code>exit 2</code> blocks; other non-zero exit codes don’t.</li>
 <li>Hooks run with your permissions: review them, and check <code>/hooks</code>.</li>
 </ul>
@@ -1900,21 +1950,21 @@ Suggested answer
 <section id="question-7-read-the-config" class="level4 unnumbered unlisted">
 <h4 class="unnumbered unlisted anchored" data-anchor-id="question-7-read-the-config">Question 7 · Read the config</h4>
 <p>Explain in plain English what this configuration does, and when.</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"PostToolUse"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"Edit|Write"</span><span class="fu">,</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"jq -r '.tool_input.file_path' | xargs npx prettier --write"</span></span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb16"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"PostToolUse"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"Edit|Write"</span><span class="fu">,</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"jq -r '.tool_input.file_path' | xargs npx prettier --write"</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -1967,20 +2017,20 @@ Suggested answer
 </div>
 <div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div class="sourceCode" id="cb18"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Stop"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"echo 'Claude finished' &gt;&gt; ~/claude-stops.log"</span></span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
-<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"Stop"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"echo 'Claude finished' &gt;&gt; ~/claude-stops.log"</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>The event is <code>Stop</code> (Claude finished responding). <code>Stop</code> doesn’t support matchers, so the matcher group has only the <code>"hooks"</code> list. Writing <code>"matcher": ""</code> would also be fine (it is ignored).</p>
 </div>
 </div>
@@ -1989,18 +2039,18 @@ Suggested answer
 <section id="question-10-find-the-bug" class="level4 unnumbered unlisted">
 <h4 class="unnumbered unlisted anchored" data-anchor-id="question-10-find-the-bug">Question 10 · Find the bug</h4>
 <p>This hook is supposed to log every file edit, but it never runs. Find the bug.</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"PostToolUse"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"edit|write"</span><span class="fu">,</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span> <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span> <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"echo 'edited' &gt;&gt; ~/edits.log"</span> <span class="fu">}</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
-<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"PostToolUse"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"edit|write"</span><span class="fu">,</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span> <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span> <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"echo 'edited' &gt;&gt; ~/edits.log"</span> <span class="fu">}</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2123,17 +2173,31 @@ Suggested answer
 </div>
 </div>
 </section>
-</section>
-<section id="hard" class="level3 unnumbered">
-<h3 class="unnumbered anchored" data-anchor-id="hard">Hard</h3>
-<section id="question-14-predict-the-output" class="level4 unnumbered unlisted">
-<h4 class="unnumbered unlisted anchored" data-anchor-id="question-14-predict-the-output">Question 14 · Predict the output</h4>
-<p>With the <code>protect-files.sh</code> hook from this page installed, which of these edits are blocked? Explain any surprise.</p>
+<section id="question-14-predict-the-outcome" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-14-predict-the-outcome">Question 14 · Predict the outcome</h4>
+<p>Maria has this hook configuration in her project:</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"hooks"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"PostToolUse"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"matcher"</span><span class="fu">:</span> <span class="st">"Bash"</span><span class="fu">,</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>        <span class="dt">"hooks"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span> <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span> <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"echo 'A' &gt;&gt; ~/hooks.log"</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>          <span class="fu">{</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"command"</span><span class="fu">,</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"if"</span><span class="fu">:</span> <span class="st">"Bash(git *)"</span><span class="fu">,</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>            <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"echo 'B' &gt;&gt; ~/hooks.log"</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>          <span class="fu">}</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>        <span class="ot">]</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Which letters does each of these tool calls add to <code>~/hooks.log</code>? Assume that every call succeeds.</p>
 <ol type="1">
-<li><code>.env.example</code></li>
-<li><code>.gitignore</code></li>
-<li><code>src/my.environment.ts</code></li>
-<li><code>README.md</code></li>
+<li>Claude runs <code>ls</code> with the <code>Bash</code> tool.</li>
+<li>Claude runs <code>git status</code> with the <code>Bash</code> tool.</li>
+<li>Claude changes <code>notes.md</code> with the <code>Edit</code> tool.</li>
 </ol>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
@@ -2147,20 +2211,28 @@ Suggested answer
 </div>
 <div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The script blocks any path that <strong>contains</strong> one of the patterns <code>.env</code>, <code>package-lock.json</code>, or <code>.git/</code>.</p>
 <ol type="1">
-<li><code>.env.example</code> - <strong>blocked</strong> (contains <code>.env</code>).</li>
-<li><code>.gitignore</code> - <strong>not blocked</strong> (the pattern is <code>.git/</code> with a slash).</li>
-<li><code>src/my.environment.ts</code> - <strong>blocked</strong>, which is probably a mistake: the name contains <code>.env</code> inside <code>.environment</code>. Simple text matching can catch more than you intended.</li>
-<li><code>README.md</code> - not blocked.</li>
+<li><strong>Only A.</strong> The matcher <code>Bash</code> matches the tool’s name. The first handler has no <code>"if"</code>, so it runs. The rule <code>Bash(git *)</code> doesn’t match <code>ls</code>, so the second handler doesn’t run.</li>
+<li><strong>A and B.</strong> The matcher matches, and <code>git status</code> also matches the rule <code>Bash(git *)</code>.</li>
+<li><strong>Nothing.</strong> The tool’s name is <code>Edit</code>, so the matcher doesn’t match, and neither handler runs.</li>
 </ol>
+<p>The matcher decides for both handlers, by the tool’s name. The <code>"if"</code> decides only for its own handler, by the command.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="question-15-long-answer" class="level4 unnumbered unlisted">
-<h4 class="unnumbered unlisted anchored" data-anchor-id="question-15-long-answer">Question 15 · Long answer</h4>
-<p>Why can’t a <code>PostToolUse</code> hook stop Claude from editing a protected file? Which event should you use instead, and why?</p>
+</section>
+<section id="hard" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="hard">Hard</h3>
+<section id="question-15-predict-the-output" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-15-predict-the-output">Question 15 · Predict the output</h4>
+<p>With the <code>protect-files.sh</code> hook from this page installed, which of these edits are blocked? Explain any surprise.</p>
+<ol type="1">
+<li><code>.env.example</code></li>
+<li><code>.gitignore</code></li>
+<li><code>src/my.environment.ts</code></li>
+<li><code>README.md</code></li>
+</ol>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2173,14 +2245,20 @@ Suggested answer
 </div>
 <div id="callout-20" class="callout-20-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><code>PostToolUse</code> fires <strong>after</strong> the tool call has succeeded, so the file is already changed; exit code 2 there only shows the stderr text to Claude. Use <code>PreToolUse</code>, which fires before the tool runs. Exiting 2 (or returning a JSON <code>"deny"</code>) cancels the call, so the file is never touched.</p>
+<p>The script blocks any path that <strong>contains</strong> one of the patterns <code>.env</code>, <code>package-lock.json</code>, or <code>.git/</code>.</p>
+<ol type="1">
+<li><code>.env.example</code> - <strong>blocked</strong> (contains <code>.env</code>).</li>
+<li><code>.gitignore</code> - <strong>not blocked</strong> (the pattern is <code>.git/</code> with a slash).</li>
+<li><code>src/my.environment.ts</code> - <strong>blocked</strong>, which is probably a mistake: the name contains <code>.env</code> inside <code>.environment</code>. Simple text matching can catch more than you intended.</li>
+<li><code>README.md</code> - not blocked.</li>
+</ol>
 </div>
 </div>
 </div>
 </section>
-<section id="question-16-short-answer" class="level4 unnumbered unlisted">
-<h4 class="unnumbered unlisted anchored" data-anchor-id="question-16-short-answer">Question 16 · Short answer</h4>
-<p>A <code>PreToolUse</code> hook exits with code 0 for a <code>Bash</code> call. Does that mean the command is approved and will run without asking you? Explain.</p>
+<section id="question-16-long-answer" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-16-long-answer">Question 16 · Long answer</h4>
+<p>Why can’t a <code>PostToolUse</code> hook stop Claude from editing a protected file? Which event should you use instead, and why?</p>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2193,19 +2271,14 @@ Suggested answer
 </div>
 <div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>No.&nbsp;Exit 0 only means “no objection”. The normal permission flow still applies: depending on your permission mode and rules, Claude Code may still show you a permission prompt (or deny the call). To actively approve, a hook must return JSON with <code>"permissionDecision": "allow"</code>, and even that can’t override deny or ask rules in your settings.</p>
+<p><code>PostToolUse</code> fires <strong>after</strong> the tool call has succeeded, so the file is already changed; exit code 2 there only shows the stderr text to Claude. Use <code>PreToolUse</code>, which fires before the tool runs. Exiting 2 (or returning a JSON <code>"deny"</code>) cancels the call, so the file is never touched.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="question-17-find-the-bug" class="level4 unnumbered unlisted">
-<h4 class="unnumbered unlisted anchored" data-anchor-id="question-17-find-the-bug">Question 17 · Find the bug</h4>
-<p>Maria installed <code>protect-files.sh</code> as a <code>PreToolUse</code> hook, but Claude still edits <code>.env</code> freely and no error appears. When she tests the script by hand, she sees this:</p>
-<pre class="console"><code>$ echo '{"tool_name":"Edit","tool_input":{"file_path":".env"}}' | .claude/hooks/protect-files.sh
-.claude/hooks/protect-files.sh: line 5: jq: command not found
-$ echo $?
-0</code></pre>
-<p>Explain what is going on and how to fix it.</p>
+<section id="question-17-short-answer" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-17-short-answer">Question 17 · Short answer</h4>
+<p>A <code>PreToolUse</code> hook exits with code 0 for a <code>Bash</code> call. Does that mean the command is approved and will run without asking you? Explain.</p>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-22-contents" aria-controls="callout-22" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2218,14 +2291,19 @@ Suggested answer
 </div>
 <div id="callout-22" class="callout-22-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><code>jq</code> isn’t installed, so the line that extracts the file path fails and <code>FILE_PATH</code> is empty. An empty path matches none of the patterns, so the script reaches <code>exit 0</code>, which means “no objection”: the edit goes ahead. (Stderr from a hook that exits 0 only goes to the debug log, which is why no error appears.) The guard is silently switched off. Fix: install <code>jq</code> (on a Mac, <code>brew install jq</code>), then repeat the test and check that <code>echo $?</code> prints <code>2</code>.</p>
+<p>No.&nbsp;Exit 0 only means “no objection”. The normal permission flow still applies: depending on your permission mode and rules, Claude Code may still show you a permission prompt (or deny the call). To actively approve, a hook must return JSON with <code>"permissionDecision": "allow"</code>, and even that can’t override deny or ask rules in your settings.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="question-18-scenario" class="level4 unnumbered unlisted">
-<h4 class="unnumbered unlisted anchored" data-anchor-id="question-18-scenario">Question 18 · Scenario</h4>
-<p>Sam clones a classmate’s repository and wants to run <code>claude -p "summarize this project"</code> in it. Why could that be risky with respect to hooks, and what are two ways to reduce the risk?</p>
+<section id="question-18-find-the-bug" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-18-find-the-bug">Question 18 · Find the bug</h4>
+<p>Maria installed <code>protect-files.sh</code> as a <code>PreToolUse</code> hook, but Claude still edits <code>.env</code> freely and no error appears. When she tests the script by hand, she sees this:</p>
+<pre class="console"><code>$ echo '{"tool_name":"Edit","tool_input":{"file_path":".env"}}' | .claude/hooks/protect-files.sh
+.claude/hooks/protect-files.sh: line 5: jq: command not found
+$ echo $?
+0</code></pre>
+<p>Explain what is going on and how to fix it.</p>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-23-contents" aria-controls="callout-23" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2238,18 +2316,14 @@ Suggested answer
 </div>
 <div id="callout-23" class="callout-23-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The repository’s <code>.claude/settings.json</code> can contain hooks, and hooks run shell commands with Sam’s full user permissions. In <code>-p</code> (non-interactive) mode, Claude Code doesn’t show the workspace trust prompt and treats the folder as trusted, so those hooks run immediately. To reduce the risk, Sam can:</p>
-<ul>
-<li>read the repository’s <code>.claude/</code> settings files first, and/or</li>
-<li>disable hooks for that run: <code>claude -p "summarize this project" --settings '{"disableAllHooks": true}'</code>.</li>
-</ul>
+<p><code>jq</code> isn’t installed, so the line that extracts the file path fails and <code>FILE_PATH</code> is empty. An empty path matches none of the patterns, so the script reaches <code>exit 0</code>, which means “no objection”: the edit goes ahead. (Stderr from a hook that exits 0 only goes to the debug log, which is why no error appears.) The guard is silently switched off. Fix: install <code>jq</code> (on a Mac, <code>brew install jq</code>), then repeat the test and check that <code>echo $?</code> prints <code>2</code>.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="question-19-compare" class="level4 unnumbered unlisted">
-<h4 class="unnumbered unlisted anchored" data-anchor-id="question-19-compare">Question 19 · Compare</h4>
-<p>The <code>protect-files.sh</code> hook uses the matcher <code>Edit|Write</code>. Explain how Claude could still change <code>.env</code> without the hook noticing, and describe one way to close that gap.</p>
+<section id="question-19-scenario" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-19-scenario">Question 19 · Scenario</h4>
+<p>Sam clones a classmate’s repository and wants to run <code>claude -p "summarize this project"</code> in it. Why could that be risky with respect to hooks, and what are two ways to reduce the risk?</p>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-24-contents" aria-controls="callout-24" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2262,17 +2336,18 @@ Suggested answer
 </div>
 <div id="callout-24" class="callout-24-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Claude can change files with shell commands through the <code>Bash</code> tool, for example <code>echo "X=1" &gt;&gt; .env</code>. Those calls don’t match <code>Edit|Write</code>, so the hook never runs. Ways to close the gap: also match <code>Bash|PowerShell</code> (on Windows, Claude often uses its <code>PowerShell</code> tool) and check what changed (the docs suggest <code>git status --porcelain</code>), add a <code>Stop</code> hook that scans the project once per turn, and add permission deny rules for sensitive files.</p>
+<p>The repository’s <code>.claude/settings.json</code> can contain hooks, and hooks run shell commands with Sam’s full user permissions. In <code>-p</code> (non-interactive) mode, Claude Code doesn’t show the workspace trust prompt and treats the folder as trusted, so those hooks run immediately. To reduce the risk, Sam can:</p>
+<ul>
+<li>read the repository’s <code>.claude/</code> settings files first, and/or</li>
+<li>disable hooks for that run: <code>claude -p "summarize this project" --settings '{"disableAllHooks": true}'</code>.</li>
+</ul>
 </div>
 </div>
 </div>
 </section>
-</section>
-<section id="challenge" class="level3 unnumbered">
-<h3 class="unnumbered anchored" data-anchor-id="challenge">Challenge</h3>
-<section id="question-20-hands-on" class="level4 unnumbered unlisted">
-<h4 class="unnumbered unlisted anchored" data-anchor-id="question-20-hands-on">Question 20 · Hands-on</h4>
-<p>Set up the desktop notification hook for your operating system in <code>~/.claude/settings.json</code>. Confirm it appears in <code>/hooks</code>, trigger it, and then turn all hooks off with <code>"disableAllHooks": true</code> and confirm that the notification no longer appears. Write down what you did and what you saw.</p>
+<section id="question-20-compare" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-20-compare">Question 20 · Compare</h4>
+<p>The <code>protect-files.sh</code> hook uses the matcher <code>Edit|Write</code>. Explain how Claude could still change <code>.env</code> without the hook noticing, and describe one way to close that gap.</p>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-25-contents" aria-controls="callout-25" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2285,20 +2360,17 @@ Suggested answer
 </div>
 <div id="callout-25" class="callout-25-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>A good answer includes:</p>
-<ul>
-<li>the exact JSON added (the Mac <code>osascript</code> version, the Windows <code>powershell.exe</code> version, or the Linux <code>notify-send</code> version from this page), placed inside one <code>"hooks"</code> key;</li>
-<li>a description of <code>/hooks</code> showing the hook under <code>Notification</code>;</li>
-<li>how the notification was triggered (for example, Manual mode plus a request that needs permission, then switching windows and waiting about six seconds), and any fix needed (such as allowing Script Editor notifications on a Mac);</li>
-<li>the <code>"disableAllHooks": true</code> line added to the same settings file, and the observation that the notification stopped. Remove that line afterwards to turn hooks back on.</li>
-</ul>
+<p>Claude can change files with shell commands through the <code>Bash</code> tool, for example <code>echo "X=1" &gt;&gt; .env</code>. Those calls don’t match <code>Edit|Write</code>, so the hook never runs. Ways to close the gap: also match <code>Bash|PowerShell</code> (on Windows, Claude often uses its <code>PowerShell</code> tool) and check what changed (the docs suggest <code>git status --porcelain</code>), add a <code>Stop</code> hook that scans the project once per turn, and add permission deny rules for sensitive files.</p>
 </div>
 </div>
 </div>
 </section>
+</section>
+<section id="challenge" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="challenge">Challenge</h3>
 <section id="question-21-hands-on" class="level4 unnumbered unlisted">
 <h4 class="unnumbered unlisted anchored" data-anchor-id="question-21-hands-on">Question 21 · Hands-on</h4>
-<p>In a practice project (for example the Git practice project <a href="c-git-tutorial-project.zip" download="">Download the Git practice project (zip)</a>), add a <code>.env</code> file containing <code>API_KEY=test</code>, install the <code>protect-files.sh</code> hook from this page, and test the script by hand. Then start Claude Code in the project and ask it to add a line to <code>.env</code>. What happens, and what does Claude say?</p>
+<p>Set up the desktop notification hook for your operating system in <code>~/.claude/settings.json</code>. Confirm it appears in <code>/hooks</code>, trigger it, and then turn all hooks off with <code>"disableAllHooks": true</code> and confirm that the notification no longer appears. Write down what you did and what you saw.</p>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-26-contents" aria-controls="callout-26" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2311,11 +2383,12 @@ Suggested answer
 </div>
 <div id="callout-26" class="callout-26-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>A good answer shows:</p>
+<p>A good answer includes:</p>
 <ul>
-<li>the script saved in <code>.claude/hooks/protect-files.sh</code>, made executable on a Mac, and registered as a <code>PreToolUse</code> hook with matcher <code>Edit|Write</code> in <code>.claude/settings.json</code>;</li>
-<li>the hand test printing <code>Blocked: .env matches protected pattern '.env'</code> and exit code <code>2</code>;</li>
-<li>in Claude Code, the edit being blocked before it runs, with Claude reporting the <code>Blocked: ...</code> reason and suggesting another approach (it might try a different method, which is a good moment to notice the <code>Bash</code> gap from Question 19). If the edit goes through, check <code>jq</code>, the script path, and <code>/hooks</code>.</li>
+<li>the exact JSON added (the Mac <code>osascript</code> version, the Windows <code>powershell.exe</code> version, or the Linux <code>notify-send</code> version from this page), placed inside one <code>"hooks"</code> key;</li>
+<li>a description of <code>/hooks</code> showing the hook under <code>Notification</code>;</li>
+<li>how the notification was triggered (for example, Manual mode plus a request that needs permission, then switching windows and waiting about six seconds), and any fix needed (such as allowing Script Editor notifications on a Mac);</li>
+<li>the <code>"disableAllHooks": true</code> line added to the same settings file, and the observation that the notification stopped. Remove that line afterwards to turn hooks back on.</li>
 </ul>
 </div>
 </div>
@@ -2323,7 +2396,7 @@ Suggested answer
 </section>
 <section id="question-22-hands-on" class="level4 unnumbered unlisted">
 <h4 class="unnumbered unlisted anchored" data-anchor-id="question-22-hands-on">Question 22 · Hands-on</h4>
-<p>Ask Claude Code to write a hook for you: “Add a project hook that appends every Bash command you run to <code>.claude/command-log.txt</code>.” <strong>Before approving</strong> the change, read the JSON Claude proposes and identify the event, the matcher, and the handler. Then test it and look at the log file.</p>
+<p>In a practice project (for example the Git practice project <a href="c-git-tutorial-project.zip" download="">Download the Git practice project (zip)</a>), add a <code>.env</code> file containing <code>API_KEY=test</code>, install the <code>protect-files.sh</code> hook from this page, and test the script by hand. Then start Claude Code in the project and ask it to add a line to <code>.env</code>. What happens, and what does Claude say?</p>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-27-contents" aria-controls="callout-27" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2336,14 +2409,19 @@ Suggested answer
 </div>
 <div id="callout-27" class="callout-27-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>A good answer names the parts of Claude’s proposal, which should look similar to the docs’ command-logging example: event <code>PostToolUse</code> (or <code>PreToolUse</code>), matcher <code>Bash</code>, and a <code>command</code> handler such as <code>jq -r '.tool_input.command' &gt;&gt; ...</code> that extracts the command from the JSON input. (On Windows, Claude often runs commands with its <code>PowerShell</code> tool, which a <code>Bash</code> matcher misses; <code>Bash|PowerShell</code> catches both.) It should note which settings file Claude edited (<code>.claude/settings.json</code> for a project hook), confirm the hook appears in <code>/hooks</code>, and show a few logged commands. Reviewing the proposal first matters because a hook runs with your permissions.</p>
+<p>A good answer shows:</p>
+<ul>
+<li>the script saved in <code>.claude/hooks/protect-files.sh</code>, made executable on a Mac, and registered as a <code>PreToolUse</code> hook with matcher <code>Edit|Write</code> in <code>.claude/settings.json</code>;</li>
+<li>the hand test printing <code>Blocked: .env matches protected pattern '.env'</code> and exit code <code>2</code>;</li>
+<li>in Claude Code, the edit being blocked before it runs, with Claude reporting the <code>Blocked: ...</code> reason and suggesting another approach (it might try a different method, which is a good moment to notice the <code>Bash</code> gap from Question 20). If the edit goes through, check <code>jq</code>, the script path, and <code>/hooks</code>.</li>
+</ul>
 </div>
 </div>
 </div>
 </section>
 <section id="question-23-hands-on" class="level4 unnumbered unlisted">
 <h4 class="unnumbered unlisted anchored" data-anchor-id="question-23-hands-on">Question 23 · Hands-on</h4>
-<p>Take the command-log hook from Question 22: it logs every Bash command. Change it so it logs only <code>git</code> commands, using the <code>"if"</code> field instead of changing the matcher. Test it by running a <code>git</code> command and a non-<code>git</code> command, and check the log file. What did you add, and what happened?</p>
+<p>Ask Claude Code to write a hook for you: “Add a project hook that appends every Bash command you run to <code>.claude/command-log.txt</code>.” <strong>Before approving</strong> the change, read the JSON Claude proposes and identify the event, the matcher, and the handler. Then test it and look at the log file.</p>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-28-contents" aria-controls="callout-28" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -2355,6 +2433,26 @@ Suggested answer
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-28" class="callout-28-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A good answer names the parts of Claude’s proposal, which should look similar to the docs’ command-logging example: event <code>PostToolUse</code> (or <code>PreToolUse</code>), matcher <code>Bash</code>, and a <code>command</code> handler such as <code>jq -r '.tool_input.command' &gt;&gt; ...</code> that extracts the command from the JSON input. (On Windows, Claude often runs commands with its <code>PowerShell</code> tool, which a <code>Bash</code> matcher misses; <code>Bash|PowerShell</code> catches both.) It should note which settings file Claude edited (<code>.claude/settings.json</code> for a project hook), confirm the hook appears in <code>/hooks</code>, and show a few logged commands. Reviewing the proposal first matters because a hook runs with your permissions.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="question-24-hands-on" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-24-hands-on">Question 24 · Hands-on</h4>
+<p>Take the command-log hook from Question 23: it logs every Bash command. Change it so it logs only <code>git</code> commands, using the <code>"if"</code> field instead of changing the matcher. Test it by running a <code>git</code> command and a non-<code>git</code> command, and check the log file. What did you add, and what happened?</p>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-29-contents" aria-controls="callout-29" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-29" class="callout-29-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Add <code>"if": "Bash(git *)"</code> to the handler (the innermost object), keeping the matcher as <code>"Bash"</code>. The hook then runs only when the tool call matches the rule <code>Bash(git *)</code>, so <code>git status</code> is logged and <code>npm test</code> is not. The filter only works on tool events: on an event such as <code>Stop</code>, a hook with an <code>"if"</code> field would never run at all.</p>
 </div>
