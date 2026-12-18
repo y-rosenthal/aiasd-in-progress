@@ -1234,7 +1234,10 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#about-this-website" id="toc-about-this-website" class="nav-link active" data-scroll-target="#about-this-website">About This Website</a></li>
+  <li><a href="#about-this-website" id="toc-about-this-website" class="nav-link active" data-scroll-target="#about-this-website">About This Website</a>
+  <ul class="collapse">
+  <li><a href="#presentations" id="toc-presentations" class="nav-link" data-scroll-target="#presentations">Presentations</a></li>
+  </ul></li>
   </ul>
 </nav>
     </div>
@@ -1271,8 +1274,28 @@ ul.task-list li input[type="checkbox"] {
 <p>This website is for the use of my students at YU.</p>
 <p>The menu on the left lists the “chapters” in the “book”. The chapters are grouped into parts (e.g.&nbsp;“The Command Line (Bash)”, “Claude Code Essentials”). When you click on a chapter in the left-hand menu, you should see another menu appear on the right-hand side of the screen. The menu on the right side contains links to the sections in that chapter.</p>
 <p>-Prof.&nbsp;Rosenthal</p>
+<section id="presentations" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="presentations">Presentations</h2>
+<p>I have been creating presentations for some of the chapters to use in class to explain the material. The presentations are similar to PowerPoint presentations, but they are stored in HTML files, so they open in your web browser. Links to these presentations appear at the top of some of the chapters in this book. The following are the chapters that have presentations so far. Look for a link to the presentation at the top of the page for the chapter.</p>
+<!-- The list of the chapters that have a presentation. The rules are in the yrPresentations skill:
+     one line for each chapter (or pair of chapters) that links a presentation, in the order of the book
+     (_quarto.yml), and no chapter numbers: yrChapterNumberLinks-v001.html puts each chapter's number in front
+     of its title when the page opens (the class .yr-chapter-list). -->
+<div id="yr-presentation-chapters" class="yr-chapter-list">
+<ul>
+<li><a href="./030050-gitPresentations-v001.html">Git Presentations</a></li>
+<li><a href="./040200-urlsDomainNamesAndIpAddresses-v001.html">URLs, Domain Names, IP Addresses, and DNS</a></li>
+<li><a href="./040670-introToCryptography-v001.html">Introduction to Cryptography: Secret Codes, Keys, and HTTPS</a></li>
+<li><a href="./060500-permissionsModesAndSafety-v001.html">Permissions, Modes, and Safety</a></li>
+<li><a href="./070600-hooks-v001.html">Hooks: Running Your Own Commands Automatically</a> and <a href="./070620-hooksInPractice-v001.html">Hooks in Practice: Examples, Blocking, and Safety</a> (the same presentation)</li>
+<li><a href="./070700-subagents-v001.html">Subagents (and Running Agents in Parallel)</a></li>
+<li><a href="./070900-mods-v001.html">Mods: Customizing Claude Code Itself</a> and <a href="./070920-modsSafely-v001.html">Using Mods Safely: Getting, Checking, and Turning Them Off</a> (the same presentation)</li>
+</ul>
+</div>
+<p>-Prof.&nbsp;Rosenthal</p>
 
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -2288,6 +2311,59 @@ section.yr-link-target {
         url.hash && url.hash === location.hash) {
       mark(url.hash);
     }
+  });
+})();
+</script>
+<!--
+  yrChapterNumberLinks-v001.html (Fall 2026)
+  Shows the chapter number at every link to a numbered chapter, for example "Environment Variables (ch. 19)".
+  The source of a chapter never holds the number of another chapter: this script reads the numbers from the
+  book's menu (the sidebar) when the page opens, so they follow every renumbering of the chapters.
+
+  - A link in the text gets the number after it: "... (ch. 19)".
+  - A link inside an element with the class .yr-chapter-list (a list of chapters, such as the list of chapters
+    that have presentations on the page "About This Website") gets the number in front, as in the menu:
+    "19. Environment Variables".
+  - No number: links to the page itself, links to pages without a chapter number (class meetings, the midterm
+    pages), links in the menus and in the previous/next row, links that hold a picture, and links whose text
+    already has a chapter number ("Ch. 35 ...", on the page Material for Midterm).
+
+  The number is drawn with CSS (::before / ::after) from the attribute data-yr-ch. It is not part of the text of
+  the page, so searching, copying and the subjexts overlay see the same text as before.
+  Included with include-after-body in _quarto.yml.
+-->
+<style>
+a[data-yr-ch]::after{content:"(ch.\00a0" attr(data-yr-ch) ")";display:inline-block;margin-left:.3em;font-size:.85em;opacity:.8;text-decoration:none;white-space:nowrap}
+.yr-chapter-list a[data-yr-ch]::after{content:none}
+.yr-chapter-list a[data-yr-ch]::before{content:attr(data-yr-ch) ".\00a0"}
+@media print{a[data-yr-ch]::after{opacity:1}}
+</style>
+<script>
+(function () {
+  // The path of a link, so that "./x.html", "../x.html" and "x.html#id" of the same page compare equal.
+  function pagePath(href) {
+    try { return new URL(href, location.href).pathname.replace(/\/index\.html$/, '/'); } catch (e) { return null; }
+  }
+  // The numbers, from the menu: each numbered chapter has <yrchapternumber>19. </yrchapternumber> in its entry.
+  var numbers = {};
+  document.querySelectorAll('#quarto-sidebar a.sidebar-link').forEach(function (a) {
+    var tag = a.querySelector('yrchapternumber');
+    var m = tag && /\d+/.exec(tag.textContent);
+    var path = pagePath(a.getAttribute('href'));
+    if (m && path) numbers[path] = m[0];
+  });
+  var main = document.getElementById('quarto-document-content');
+  if (!main) return;
+  var here = pagePath(location.href);
+  main.querySelectorAll('a[href]').forEach(function (a) {
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) === '#') return;                       // a link inside this page
+    if (a.closest('nav, .page-navigation, .yr-stepnav, h1')) return;   // menus and navigation rows
+    if (a.querySelector('img')) return;
+    var path = pagePath(href);
+    if (!path || path === here || !numbers[path]) return;
+    if (/\b[Cc]h(apter|\.)\s*\d/.test(a.textContent)) return;          // the text already has a chapter number
+    a.setAttribute('data-yr-ch', numbers[path]);
   });
 })();
 </script>

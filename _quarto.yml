@@ -18,6 +18,7 @@
 #   yrNewTabLinks-v001.html      (Fall 2026: links to other pages open in a new tab)
 #   yrWaysTabs-v002.html         (Fall 2026: .yr-ways tabsets for several ways to do one thing; Show all after the last tab, Show as tabs in each way)
 #   yrLinkTargetHighlight-v001.html (Fall 2026: the target of a link to a section (page#id) gets an amber background that fades out)
+#   yrChapterNumberLinks-v001.html (Fall 2026: every link to a numbered chapter shows the chapter's number, read from the menu when the page opens)
 #   yrUpdateCheck-v001.html     (Fall 2026: when the published page is newer than the copy on screen, reload or show a Reload bar)
 #   yrHiddenParts-v001.html     (Fall 2026: hides a part, such as "fall 2026", unless the address has ?more=KEY; moves it after the appendices)
 
@@ -25,6 +26,12 @@ project:
   type: book
   output-dir: _book
   pre-render: copy_quartoYml_to_bookFolder-v001.R
+  # After the build, for the presentations (the rules: the yrPresentations skill):
+  # 1. a small redirect page at each old address of a presentation that was moved (yrPresentations/redirects.tsv);
+  # 2. the file yrVersionNotice.js, with which an older version of a presentation says that a newer one exists.
+  post-render:
+    - .claude/skills/yrPresentations/scripts/make_redirects.py
+    - .claude/skills/yrPresentations/scripts/make_version_notice.py
   resources:
     - /_quarto.yml   # leading "/": only the top-level file, not _yr/*/_quarto.yml
     - yrNocacheHeaders-v001.html
@@ -32,20 +39,10 @@ project:
     - .nojekyll
     - taskApp-setupWorksheet-v001.xlsx   # download on the Class 10 page
     - taskApp-setupScreenshots-v001.docx # download on the Class 10 page (screenshot log template)
-    - git-book-presentation-v13.html   # an older version of the Git presentation; linked from the page 030050-gitPresentations, in the collapsed box
-    - git-book-presentation-v14.html   # an older version of the Git presentation; linked from the same page, in the collapsed box
-    - git-book-presentation-v15.html   # an older version of the Git presentation; linked from the same page, in the collapsed box
-    - git-book-presentation-v16.html   # an older version of the Git presentation; linked from the same page, in the collapsed box
-    - git-book-presentation-v17.html   # an older version of the Git presentation; linked from the same page, in the collapsed box
-    - git-book-presentation-v18.html   # an older version of the Git presentation; linked from the same page, in the collapsed box
-    - git-book-presentation-v19.html   # the current version of the Git presentation
-    # Presentations of other chapters, linked from a box at the top of each chapter. Made by _yr/presentations/build.py
-    - cryptography-presentation-v1.html
-    - urls-presentation-v1.html
-    - permissions-presentation-v1.html
-    - hooks-presentation-v1.html
-    - subagents-presentation-v1.html
-    - mods-presentation-v1.html
+    # The HTML presentations: the Git presentation (its current version and the older versions that the page
+    # 030050-gitPresentations links) and the presentations of other chapters (made by _yr/presentations/build.py).
+    # Files in yrPresentations/oldfiles/ are not published. The rules: the yrPresentations skill.
+    - yrPresentations/*.html
     - f26/midterm/*   # the Fall 2026 midterm as given, and its answer keys (the "fall 2026" part)
     - fall2026/student-assignments/*.pdf   # the Fall 2026 homework handouts as PDFs (the "fall 2026" part); not oldfiles/
 
@@ -305,6 +302,7 @@ format:
       - file: yrNewTabLinks-v001.html
       - file: yrWaysTabs-v002.html
       - file: yrLinkTargetHighlight-v001.html
+      - file: yrChapterNumberLinks-v001.html
       - file: yrUpdateCheck-v001.html
       - file: yrHiddenParts-v001.html
       # subjexts (yrS4) teaching overlay: coverage marks, notes and the panel on every page of the published

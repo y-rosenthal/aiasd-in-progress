@@ -1294,7 +1294,7 @@ The presentation does not replace the chapters
 <section id="the-presentation-files" class="level2" data-number="26.1">
 <h2 data-number="26.1" class="anchored" data-anchor-id="the-presentation-files"><span class="header-section-number">26.1</span> The presentation files</h2>
 <ul>
-<li><strong>Version 19 (the current version):</strong> <a href="git-book-presentation-v19.html" download="">download version 19</a> or <a href="git-book-presentation-v19.html" target="_blank">open version 19 in a new tab</a>. It has 13 parts, and questions with answers for each part. New in this version: the last screen of Part 04 compares the two results of <code>git merge</code>, a merge commit and a fast-forward. Part 13 shows how the file <code>.gitignore</code> keeps files out of Git, above all a <code>.env</code> file with secret keys.</li>
+<li><strong>Version 19 (the current version):</strong> <a href="yrPresentations/git-book-presentation-v019.html" download="">download version 19</a> or <a href="yrPresentations/git-book-presentation-v019.html" target="_blank">open version 19 in a new tab</a>. It has 13 parts, and questions with answers for each part. New in this version: the last screen of Part 04 compares the two results of <code>git merge</code>, a merge commit and a fast-forward. Part 13 shows how the file <code>.gitignore</code> keeps files out of Git, above all a <code>.env</code> file with secret keys.</li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
@@ -1309,12 +1309,12 @@ Older versions of the presentation
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>Version 18</strong> (Part 04 has no screen that compares a merge commit with a fast-forward): <a href="git-book-presentation-v18.html" download="">download version 18</a> or <a href="git-book-presentation-v18.html" target="_blank">open version 18 in a new tab</a>.</li>
-<li><strong>Version 17</strong> (it has no Part 13): <a href="git-book-presentation-v17.html" download="">download version 17</a> or <a href="git-book-presentation-v17.html" target="_blank">open version 17 in a new tab</a>.</li>
-<li><strong>Version 16</strong> (it has no Part 11 and no Part 12): <a href="git-book-presentation-v16.html" download="">download version 16</a> or <a href="git-book-presentation-v16.html" target="_blank">open version 16 in a new tab</a>.</li>
-<li><strong>Version 15</strong> (the same screens as version 16, with small differences in Part 10 and on the question screens): <a href="git-book-presentation-v15.html" download="">download version 15</a> or <a href="git-book-presentation-v15.html" target="_blank">open version 15 in a new tab</a>.</li>
-<li><strong>Version 14</strong> (it has no Part 10): <a href="git-book-presentation-v14.html" download="">download version 14</a> or <a href="git-book-presentation-v14.html" target="_blank">open version 14 in a new tab</a>.</li>
-<li><strong>Version 13</strong> (it has no Part 10, and no questions): <a href="git-book-presentation-v13.html" download="">download version 13</a> or <a href="git-book-presentation-v13.html" target="_blank">open version 13 in a new tab</a>.</li>
+<li><strong>Version 18</strong> (Part 04 has no screen that compares a merge commit with a fast-forward): <a href="yrPresentations/git-book-presentation-v018.html" download="">download version 18</a> or <a href="yrPresentations/git-book-presentation-v018.html" target="_blank">open version 18 in a new tab</a>.</li>
+<li><strong>Version 17</strong> (it has no Part 13): <a href="yrPresentations/git-book-presentation-v017.html" download="">download version 17</a> or <a href="yrPresentations/git-book-presentation-v017.html" target="_blank">open version 17 in a new tab</a>.</li>
+<li><strong>Version 16</strong> (it has no Part 11 and no Part 12): <a href="yrPresentations/git-book-presentation-v016.html" download="">download version 16</a> or <a href="yrPresentations/git-book-presentation-v016.html" target="_blank">open version 16 in a new tab</a>.</li>
+<li><strong>Version 15</strong> (the same screens as version 16, with small differences in Part 10 and on the question screens): <a href="yrPresentations/git-book-presentation-v015.html" download="">download version 15</a> or <a href="yrPresentations/git-book-presentation-v015.html" target="_blank">open version 15 in a new tab</a>.</li>
+<li><strong>Version 14</strong> (it has no Part 10): <a href="yrPresentations/git-book-presentation-v014.html" download="">download version 14</a> or <a href="yrPresentations/git-book-presentation-v014.html" target="_blank">open version 14 in a new tab</a>.</li>
+<li><strong>Version 13</strong> (it has no Part 10, and no questions): <a href="yrPresentations/git-book-presentation-v013.html" download="">download version 13</a> or <a href="yrPresentations/git-book-presentation-v013.html" target="_blank">open version 13 in a new tab</a>.</li>
 </ul>
 </div>
 </div>
@@ -4257,6 +4257,59 @@ section.yr-link-target {
         url.hash && url.hash === location.hash) {
       mark(url.hash);
     }
+  });
+})();
+</script>
+<!--
+  yrChapterNumberLinks-v001.html (Fall 2026)
+  Shows the chapter number at every link to a numbered chapter, for example "Environment Variables (ch. 19)".
+  The source of a chapter never holds the number of another chapter: this script reads the numbers from the
+  book's menu (the sidebar) when the page opens, so they follow every renumbering of the chapters.
+
+  - A link in the text gets the number after it: "... (ch. 19)".
+  - A link inside an element with the class .yr-chapter-list (a list of chapters, such as the list of chapters
+    that have presentations on the page "About This Website") gets the number in front, as in the menu:
+    "19. Environment Variables".
+  - No number: links to the page itself, links to pages without a chapter number (class meetings, the midterm
+    pages), links in the menus and in the previous/next row, links that hold a picture, and links whose text
+    already has a chapter number ("Ch. 35 ...", on the page Material for Midterm).
+
+  The number is drawn with CSS (::before / ::after) from the attribute data-yr-ch. It is not part of the text of
+  the page, so searching, copying and the subjexts overlay see the same text as before.
+  Included with include-after-body in _quarto.yml.
+-->
+<style>
+a[data-yr-ch]::after{content:"(ch.\00a0" attr(data-yr-ch) ")";display:inline-block;margin-left:.3em;font-size:.85em;opacity:.8;text-decoration:none;white-space:nowrap}
+.yr-chapter-list a[data-yr-ch]::after{content:none}
+.yr-chapter-list a[data-yr-ch]::before{content:attr(data-yr-ch) ".\00a0"}
+@media print{a[data-yr-ch]::after{opacity:1}}
+</style>
+<script>
+(function () {
+  // The path of a link, so that "./x.html", "../x.html" and "x.html#id" of the same page compare equal.
+  function pagePath(href) {
+    try { return new URL(href, location.href).pathname.replace(/\/index\.html$/, '/'); } catch (e) { return null; }
+  }
+  // The numbers, from the menu: each numbered chapter has <yrchapternumber>19. </yrchapternumber> in its entry.
+  var numbers = {};
+  document.querySelectorAll('#quarto-sidebar a.sidebar-link').forEach(function (a) {
+    var tag = a.querySelector('yrchapternumber');
+    var m = tag && /\d+/.exec(tag.textContent);
+    var path = pagePath(a.getAttribute('href'));
+    if (m && path) numbers[path] = m[0];
+  });
+  var main = document.getElementById('quarto-document-content');
+  if (!main) return;
+  var here = pagePath(location.href);
+  main.querySelectorAll('a[href]').forEach(function (a) {
+    var href = a.getAttribute('href');
+    if (!href || href.charAt(0) === '#') return;                       // a link inside this page
+    if (a.closest('nav, .page-navigation, .yr-stepnav, h1')) return;   // menus and navigation rows
+    if (a.querySelector('img')) return;
+    var path = pagePath(href);
+    if (!path || path === here || !numbers[path]) return;
+    if (/\b[Cc]h(apter|\.)\s*\d/.test(a.textContent)) return;          // the text already has a chapter number
+    a.setAttribute('data-yr-ch', numbers[path]);
   });
 })();
 </script>
