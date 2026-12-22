@@ -1450,11 +1450,11 @@ Suggested answer
 </section>
 <section id="question-4-multiple-choice" class="level4 unnumbered unlisted">
 <h4 class="unnumbered unlisted anchored" data-anchor-id="question-4-multiple-choice">Question 4 · Multiple choice</h4>
-<p>Which part of a URL does the browser use itself and NOT send to the server?</p>
+<p>In the URL <code>https://www.example.com/products/shoes?color=red&amp;size=9</code>, which part gives the server extra information as name=value pairs?</p>
 <ol type="a">
 <li>The path</li>
 <li>The query string</li>
-<li>The fragment</li>
+<li>The scheme</li>
 <li>The domain name</li>
 </ol>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
@@ -1469,7 +1469,7 @@ Suggested answer
 </div>
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><strong>c.</strong> The fragment (for example <code>#reviews</code>) names a place inside the page. The browser uses it. It is not sent to the server. The path (a) tells the server which page you want, and the query string (b) gives the server extra information, so the server receives both. The domain name (d) says which server to contact.</p>
+<p><strong>b.</strong> The query string is <code>?color=red&amp;size=9</code>. It gives the server extra information as name=value pairs. The path (a) tells the server which page you want. The scheme (c) says how to talk to the server. The domain name (d) says which server to contact.</p>
 </div>
 </div>
 </div>
@@ -2465,7 +2465,7 @@ Suggested answer
 <section id="question-36-matching" class="level4 unnumbered unlisted">
 <h4 class="unnumbered unlisted anchored" data-anchor-id="question-36-matching">Question 36 · Matching</h4>
 <p>Look at this URL:</p>
-<p><code>https://shop.example.org:8443/orders/list?year=2026&amp;status=open#totals</code></p>
+<p><code>https://shop.example.org/orders/list?year=2026&amp;status=open</code></p>
 <p>Match each piece of the URL with its name.</p>
 <table class="caption-top table">
 <thead>
@@ -2520,8 +2520,8 @@ Suggested answer
 </div>
 <div id="callout-36" class="callout-36-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>1 → C, 2 → F, 3 → E, 4 → A, 5 → D, 6 → B.</p>
-<p>The scheme says how to talk to the server. The domain name says which server to contact. The port says which program on that server. The path says which page. The query string gives extra information as name=value pairs: it starts with <code>?</code>, and <code>&amp;</code> separates the pairs (<code>year=2026</code> and <code>status=open</code>). The fragment is a place inside the page. The browser uses it and does not send it to the server.</p>
+<p>1 → B, 2 → D, 3 → A, 4 → C.</p>
+<p>The scheme says how to talk to the server. The domain name says which server to contact. The path says which page. The query string gives extra information as name=value pairs: it starts with <code>?</code>, and <code>&amp;</code> separates the pairs (<code>year=2026</code> and <code>status=open</code>).</p>
 </div>
 </div>
 </div>
@@ -2531,7 +2531,7 @@ Suggested answer
 <p>Look at this URL:</p>
 <p><code>https://shop.example.org/cart?item=12</code></p>
 <ol type="1">
-<li>The URL shows no port. Which port does the browser use, and why?</li>
+<li>What is the scheme, and what does it say?</li>
 <li>Read the domain name from right to left. Name the top-level domain, the registered name and the subdomain.</li>
 <li>What is the query string, and what does it contain?</li>
 </ol>
@@ -2548,7 +2548,7 @@ Suggested answer
 <div id="callout-37" class="callout-37-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>Port <strong>443</strong>. The port is usually left out. The scheme <code>https</code> means port 443 (<code>http</code> means port 80).</li>
+<li>The scheme is <code>https://</code>. It says how to talk to the server: here, HTTPS.</li>
 <li><code>.org</code> is the top-level domain (TLD). <code>example.org</code> is the registered name. <code>shop</code> is a subdomain that the owner of <code>example.org</code> created.</li>
 <li>The query string is <code>?item=12</code>. It gives the server extra information as one name=value pair: the name is <code>item</code> and the value is <code>12</code>.</li>
 </ol>
@@ -3415,10 +3415,10 @@ Suggested answer
 </section>
 <section id="question-65-scenario" class="level4 unnumbered unlisted">
 <h4 class="unnumbered unlisted anchored" data-anchor-id="question-65-scenario">Question 65 · Scenario</h4>
-<p>Maria builds a web app on her laptop at home. She opens it in her browser at <code>http://localhost:3000/events</code>. Inside her home network, her laptop has the address <code>192.168.1.10</code>. Sam is at his own home, on a different network.</p>
+<p>Maria builds a web app on her laptop at home. She opens it in her browser at <code>http://localhost/events</code>. Inside her home network, her laptop has the address <code>192.168.1.10</code>. Sam is at his own home, on a different network.</p>
 <ol type="1">
-<li>Maria sends Sam the URL <code>http://localhost:3000/events</code>. Sam cannot open her app. Why not?</li>
-<li>Maria then sends Sam <code>http://192.168.1.10:3000/events</code>. This fails too. Why?</li>
+<li>Maria sends Sam the URL <code>http://localhost/events</code>. Sam cannot open her app. Why not?</li>
+<li>Maria then sends Sam <code>http://192.168.1.10/events</code>. This fails too. Why?</li>
 <li>Both URLs contain <code>:3000</code>. What does it mean, and what would happen if Maria left it out?</li>
 </ol>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
@@ -3446,10 +3446,10 @@ Suggested answer
 <section id="question-66-scenario" class="level4 unnumbered unlisted">
 <h4 class="unnumbered unlisted anchored" data-anchor-id="question-66-scenario">Question 66 · Scenario</h4>
 <p>Sam builds a website. After a user signs in, his app opens this URL:</p>
-<p><code>https://www.example.com/reset?user=sam&amp;password=Blue42#done</code></p>
+<p><code>https://www.example.com/reset?user=sam&amp;password=Blue42</code></p>
 <p>Sam says: “The URL starts with <code>https</code>, so the password is safe.”</p>
 <ol type="1">
-<li>Name the parts of this URL. Which part does the browser not send to the server?</li>
+<li>Name the parts of this URL.</li>
 <li>Is Sam right? Explain.</li>
 </ol>
 <div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
@@ -3465,7 +3465,7 @@ Suggested answer
 <div id="callout-66" class="callout-66-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <ol type="1">
-<li>The scheme is <code>https://</code>. The domain name is <code>www.example.com</code>. No port is written, so the browser uses port 443. The path is <code>/reset</code>. The query string is <code>?user=sam&amp;password=Blue42</code>, with two name=value pairs. The fragment is <code>#done</code>. The browser does not send the fragment to the server. The server receives the path and the query string, so it receives the password.</li>
+<li>The scheme is <code>https://</code>. The domain name is <code>www.example.com</code>. The path is <code>/reset</code>. The query string is <code>?user=sam&amp;password=Blue42</code>, with two name=value pairs. The server receives the path and the query string, so it receives the password.</li>
 <li>Sam is only partly right. HTTPS encrypts everything that travels between the browser and the website, so nobody on the way can read the password. But the password is still part of the URL, and a URL does not stay secret. The browser saves the whole URL in its history. Servers write the URL into log files. People copy and share URLs. Anyone who sees the history, the log files or a shared link can read the password.</li>
 </ol>
 <p>The rule is: don’t put secrets (passwords, API keys) in a URL.</p>
