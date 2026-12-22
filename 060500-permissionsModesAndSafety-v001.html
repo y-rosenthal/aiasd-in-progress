@@ -1375,7 +1375,7 @@ A presentation to step through: “Permission modes, one page at a time”
 </section>
 <section id="permission-modes" class="level2" data-number="52.2">
 <h2 data-number="52.2" class="anchored" data-anchor-id="permission-modes"><span class="header-section-number">52.2</span> Permission modes</h2>
-<p><span class="yr-asof">As of Dec 17, 2026 · Official docs: <a href="https://code.claude.com/docs/en/permission-modes">Choose a permission mode</a></span></p>
+<p><span class="yr-asof">As of Dec 22, 2026 · Official docs: <a href="https://code.claude.com/docs/en/permission-modes">Choose a permission mode</a></span></p>
 <p>A <strong>permission mode</strong> sets what Claude may do without asking; the status bar under the prompt box shows the current mode.</p>
 <table class="caption-top table">
 <colgroup>
@@ -1392,7 +1392,7 @@ A presentation to step through: “Permission modes, one page at a time”
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>default</code>, called <strong>Manual</strong> (<code>⏸ manual mode on</code>)</td>
+<td><strong>Manual</strong> (<code>⏸ manual mode on</code>; its name in settings is <code>default</code>, which does not mean that a session starts there now)</td>
 <td>Reading files in your project, and read-only commands</td>
 <td>Learning, sensitive work</td>
 </tr>
@@ -1424,7 +1424,7 @@ A presentation to step through: “Permission modes, one page at a time”
 </tbody>
 </table>
 <ul>
-<li><strong>Starting mode.</strong> Current versions start in <code>auto</code> mode, unless your settings say otherwise. To start in another mode, name it when you start Claude Code, such as <code>claude --permission-mode manual</code>.</li>
+<li><strong>Starting mode.</strong> Manual was the built-in starting mode before August 14, 2026. From August 14, 2026, <code>auto</code> was the starting mode on Pro, Max and Team plans. From September 25, 2026 (Claude Code v2.1.283), <code>auto</code> is the built-in starting mode for interactive terminal and VS Code sessions, unless a <code>--permission-mode</code> flag or a <code>permissions.defaultMode</code> setting says otherwise. If <code>auto</code> is not available (for example, your organization turned it off, or the model does not support it), the session starts in Manual mode instead. A <code>claude -p</code> run or an Agent SDK run starts in Manual mode. To start in another mode, name it when you start Claude Code, such as <code>claude --permission-mode manual</code>.</li>
 <li><strong>Switching.</strong> <code>Shift+Tab</code> cycles through the modes. From auto, the first press goes to Manual, then <code>acceptEdits</code>, then <code>plan</code>, then back to auto. (In a few sessions <code>plan</code> is skipped; see the box at the end of <a href="#plan-mode">How to use plan mode</a>.) <code>dontAsk</code> never appears in the cycle, and <code>bypassPermissions</code> only appears if you enabled it when you started Claude Code.</li>
 <li><strong>In VS Code.</strong> Click the mode indicator at the bottom of Claude’s prompt box. The names there are <strong>Manual</strong>, <strong>Accept edits</strong>, <strong>Plan</strong>, <strong>Auto</strong>, and <strong>Bypass permissions</strong>. A new conversation starts in the mode you picked last, if that was Manual, Accept edits, or Auto.</li>
 </ul>
@@ -1583,7 +1583,7 @@ More details: If <code>/plan</code> opens a panel at the side
 </thead>
 <tbody>
 <tr class="odd">
-<td>1. <code>default</code> (Manual)</td>
+<td>1. Manual (its name in settings is <code>default</code>)</td>
 <td></td>
 <td>A. Runs everything with no checks; only for isolated containers or VMs</td>
 </tr>
@@ -1666,7 +1666,7 @@ Suggested answer
 </div>
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><code>Shift+Tab</code>. From auto: Manual (<code>default</code>) → <code>acceptEdits</code> → <code>plan</code> → back to auto. (<code>bypassPermissions</code> only appears if you enabled it at startup, and <code>dontAsk</code> never appears in the cycle.)</p>
+<p><code>Shift+Tab</code>. From auto: Manual → <code>acceptEdits</code> → <code>plan</code> → back to auto. (<code>bypassPermissions</code> only appears if you enabled it at startup, and <code>dontAsk</code> never appears in the cycle.)</p>
 </div>
 </div>
 </div>

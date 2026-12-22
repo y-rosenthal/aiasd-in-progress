@@ -294,6 +294,7 @@ const BOOK='https://y-rosenthal.github.io/aiasd-in-progress/';   // full address
 slides.push({kind:'title',part:-1});
 // file: permissions-presentation-v001.html
 // date: 2026-12-17
+// Meta Muse
 // note: Version 1: permission prompts, the permission modes, how to use plan mode, and permission rules.
 const deck={
  name:'WHO DECIDES? · Claude Code permission modes',
@@ -301,7 +302,7 @@ const deck={
  goal:'Claude Code can change files and run commands on your computer. You decide what it may do without asking you.',
  people:[['You (Maria)','You give Claude a task, and you are responsible for the result.','green'],['Claude','The AI model. It decides what it wants to do next.','purple'],['Claude Code','The program. It checks the rules before Claude can act.','blue'],['The classifier','A second AI model. In auto mode, it checks Claude’s actions.','gold']],
  links:[['Book: Permissions, Modes, and Safety',BOOK+'060500-permissionsModesAndSafety-v001.html'],['Book: Working Safely',BOOK+'060520-foldersUndoAndUntrustedContent-v001.html'],['Official docs: Choose a permission mode','https://code.claude.com/docs/en/permission-modes']],
- asof:'Checked with the official docs on Dec 17, 2026. Claude Code changes often, so your screen can look different.'
+ asof:'Checked with the official docs on Dec 22, 2026. Claude Code changes often, so your screen can look different.'
 };
 const MODES='https://code.claude.com/docs/en/permission-modes',RULES='https://code.claude.com/docs/en/permissions';
 const DOCM=['Official docs: Permission modes',MODES],DOCP=['Official docs: Plan mode',MODES+'#analyze-before-you-edit-with-plan-mode'],DOCR=['Official docs: Permissions',RULES];
@@ -338,7 +339,7 @@ beginPart({title:'The permission modes',
  goal:'A mode decides how often Claude asks you. You can change the mode at any time.',
  points:['The four modes that you will use','How to change the mode','What the classifier does in auto mode','Which mode fits which task'],
  words:['Manual','accept edits','plan','auto','classifier'],
- summary:['Manual asks most. Accept edits: file changes without asking. Plan: think first. Auto: a classifier checks.','`Shift+Tab` changes the mode. The status bar shows it.','Auto mode is the standard start. It is not a guarantee.']},[
+ summary:['Manual asks most. Accept edits: file changes without asking. Plan: think first. Auto: a classifier checks.','`Shift+Tab` changes the mode. The status bar shows it.','Auto mode is the standard start since Sep 25, 2026. Before Aug 14, 2026, Manual was the standard start. Auto is not a guarantee.']},[
  {t:'short',q:'How do you change the mode during a session, and where do you see the current mode?',a:'Press `Shift+Tab`. The status bar under the prompt box shows the mode.'},
  {t:'mc',q:'You learn Claude Code and want to see each step before it happens. Which mode do you choose?',o:['Auto','Manual','Accept edits','Bypass permissions'],a:'b. In Manual mode, Claude asks before each edit and before most commands.'},
  {t:'fill',q:'In auto mode, a second AI model checks Claude’s actions. It is called the ____.',a:'Classifier.'},
@@ -353,7 +354,7 @@ info({title:'Four modes for your daily work',
   ['Accept edits','`'+EDI+'`','Also changes, moves and deletes files in the project folder','Work that you check afterwards with `git diff`'],
   ['Plan','`'+PLA+'`','Reads, explores, and writes a plan. It changes your files only after you approve.','Large or unclear tasks'],
   ['Auto','`'+AUT+'`','Almost everything, after a safety check by the classifier','Longer tasks, with fewer questions']])+
-  cols(ibox('WHICH MODE DO YOU START IN?',ul(['New versions start in **auto** mode.','To start in another mode: `claude --permission-mode manual`'])),ibox('TWO SPECIAL MODES',ul(['`dontAsk`: refuses everything that you did not allow before. For scripts.','`bypassPermissions`: no questions and no safety check. Never use it on your own laptop.']),'warn')),links:[DOCM]});
+  cols(ibox('WHICH MODE DO YOU START IN?',ul(['Since Sep 25, 2026, a new interactive session normally starts in **auto** mode.','Before Aug 14, 2026, Manual was the standard start.','Manual is called `default` in settings. That name does not mean a session starts there now.','To start in Manual mode: `claude --permission-mode manual`'])),ibox('TWO SPECIAL MODES',ul(['`dontAsk`: refuses everything that you did not allow before. For scripts.','`bypassPermissions`: no questions and no safety check. Never use it on your own laptop.']),'warn')),links:[DOCM]});
 step({title:'Change the mode with Shift+Tab',
  intro:'Press `Shift+Tab` until the status bar shows the mode that you want.',
  action:'Press `Shift+Tab`',
