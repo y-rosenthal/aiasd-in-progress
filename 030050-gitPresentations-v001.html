@@ -20,6 +20,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -1263,6 +1298,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#part-11-read-and-draw-the-commit-graph" id="toc-part-11-read-and-draw-the-commit-graph" class="nav-link" data-scroll-target="#part-11-read-and-draw-the-commit-graph">Part 11: Read and draw the commit graph</a></li>
   <li><a href="#part-12-a-shared-repository-for-a-small-team" id="toc-part-12-a-shared-repository-for-a-small-team" class="nav-link" data-scroll-target="#part-12-a-shared-repository-for-a-small-team">Part 12: A shared repository for a small team</a></li>
   <li><a href="#part-13-.gitignore-files-that-git-must-not-save" id="toc-part-13-.gitignore-files-that-git-must-not-save" class="nav-link" data-scroll-target="#part-13-.gitignore-files-that-git-must-not-save">Part 13: .gitignore: files that Git must not save</a></li>
+  <li><a href="#more-challenging-questions" id="toc-more-challenging-questions" class="nav-link" data-scroll-target="#more-challenging-questions">More challenging questions</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -1387,6 +1423,7 @@ Older versions of the presentation
 <p><strong>First review the presentation.</strong> These questions test the material of the presentation, so step through a part of the presentation before you answer the questions of that part.</p>
 <p>The questions are in the order of the parts of the presentation. The questions of a part use only that part and the parts before it. Each question has a level: Easy, Medium or Hard.</p>
 <p>The presentation also has its own screen of questions for each part. The questions here are different questions.</p>
+<p>After the questions of Part 13 comes a block <strong>More challenging questions</strong> (Questions 81–94, added December 23, 2026). They are harder, they use new situations, and none of them uses rebase.</p>
 <section id="part-01-getting-started" class="level3 unnumbered">
 <h3 class="unnumbered anchored" data-anchor-id="part-01-getting-started">Part 01: Getting started</h3>
 <section id="question-1-easy-multiple-choice" class="level4 unnumbered unlisted">
@@ -3244,6 +3281,636 @@ Suggested answer
 <div id="callout-82" class="callout-82-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p><code>.gitignore</code> works only for files that Git does not track yet, and the older commit still contains the key. Anyone may already have copied it. First, Sam deletes the key on the website of the service and creates a new one. Second, he writes <code>.env</code> into <code>.gitignore</code>, runs <code>git rm --cached .env</code> and commits. The new key goes into the <code>.env</code> file, which Git now ignores.</p>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="more-challenging-questions" class="level3 unnumbered">
+<h3 class="unnumbered anchored" data-anchor-id="more-challenging-questions">More challenging questions</h3>
+<p>These questions were added on December 23, 2026. They are harder than the questions above. They use new situations, not the story of the presentation, so you must apply the ideas and cannot answer from memory. Each question names the part of the presentation that it belongs to. It can also use the parts before that part. No question uses rebase (Part 06). The questions above are unchanged.</p>
+<p><strong>Part 01: Getting started</strong></p>
+<section id="question-81-hard-scenario" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-81-hard-scenario">Question 81 · Hard · Scenario</h4>
+<p>Sam’s folder <code>kayak-trips</code> is a repository. It holds two text files, <code>river-day.txt</code> and <code>lake-weekend.txt</code>, and the hidden <code>.git</code> folder. Git has recorded the history of this folder for a month. Sam does three things, one after the other. For each one, predict the result. Explain it with what you know about the <code>.git</code> folder.</p>
+<ol type="1">
+<li>He renames the folder to <code>paddle-trips</code>. Is the history lost?</li>
+<li>He creates a new folder <code>backup</code> and copies only the two text files into it. In <code>backup</code>, he runs <code>git status</code>. Then he runs <code>git init -b main</code> and <code>git status</code> again. What does Git answer each time? Say it in your own words. Does <code>backup</code> have the history of one month?</li>
+<li>He copies the whole folder <code>paddle-trips</code>, with its hidden files, to a USB stick. Is the copy a repository? Does it have the history?</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-83-contents" aria-controls="callout-83" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-83" class="callout-83-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> No.&nbsp;The history is in the <code>.git</code> folder, and the <code>.git</code> folder is inside the project folder. The name of the project folder is not part of the history. After the rename, <code>git status</code> works as before.</p>
+<p><strong>2.</strong> The first <code>git status</code> fails with <code>fatal: not a git repository (or any of the parent directories): .git</code>. The folder <code>backup</code> has no <code>.git</code> folder, so it is an ordinary folder. <code>git init -b main</code> creates a new <code>.git</code> folder, and this new folder holds no history. Now <code>git status</code> says <code>No commits yet</code> and lists both files under “Untracked files”. The history of one month is not in <code>backup</code>. It is in the <code>.git</code> folder of <code>paddle-trips</code>, and Sam did not copy that folder.</p>
+<p><strong>3.</strong> Yes, and yes. The copy contains the <code>.git</code> folder, so it is a repository with the whole history.</p>
+<p>A good answer gives the rule behind all three results. A folder is a repository because it contains a <code>.git</code> folder. The history is where that <code>.git</code> folder is. The files alone hold no history.</p>
+</div>
+</div>
+</div>
+<p><strong>Part 02: Add and commit</strong></p>
+</section>
+<section id="question-82-hard-predict-the-output" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-82-hard-predict-the-output">Question 82 · Hard · Predict the output</h4>
+<p>Maria and her roommate keep their shared costs in the file <code>expenses-march.txt</code>. In the last commit, the file has these three lines:</p>
+<pre><code>rent 900
+food 250
+bus 40</code></pre>
+<p>Maria changes <code>food 250</code> to <code>food 300</code> and runs <code>git add expenses-march.txt</code>. Then she changes <code>bus 40</code> to <code>bus 55</code>. She does not run <code>git add</code> again.</p>
+<ol type="1">
+<li>For each of the commands <code>git diff</code>, <code>git diff --staged</code> and <code>git diff HEAD</code>, write the lines that the output marks with <code>-</code> and with <code>+</code>.</li>
+<li>Maria decides that both changes are wrong. She runs <code>git restore expenses-march.txt</code>. Write the three lines of the file now. Is the file the same as in the last commit?</li>
+<li>After that, which two commands bring the file back to the version of the last commit? Give them in the right order, and say what each one does.</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-84-contents" aria-controls="callout-84" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-84" class="callout-84-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> <code>git diff</code> compares the working copy with the staging area. It shows <code>-bus 40</code> and <code>+bus 55</code>. <code>git diff --staged</code> compares the staging area with the last commit. It shows <code>-food 250</code> and <code>+food 300</code>. <code>git diff HEAD</code> compares the working copy with the last commit. It shows both changes: <code>-food 250</code>, <code>-bus 40</code>, <code>+food 300</code>, <code>+bus 55</code>.</p>
+<p><strong>2.</strong> The file now says:</p>
+<pre><code>rent 900
+food 300
+bus 40</code></pre>
+<p>It is not the same as in the last commit. <code>git restore</code> copies the staged version back into the working file, and the staged version has <code>food 300</code>. Only the bus edit is deleted. The food change is still staged: <code>git status</code> lists the file under “Changes to be committed”.</p>
+<p><strong>3.</strong> First <code>git restore --staged expenses-march.txt</code>, then <code>git restore expenses-march.txt</code>. The first command takes the food change out of the staging area. The staging area is then the same as the last commit, and the working file still says <code>food 300</code>. The second command copies the staged version into the working file, so the file says <code>food 250</code> again. In the other order, the working file keeps <code>food 300</code>, as an edit that is not staged.</p>
+</div>
+</div>
+</div>
+<p><strong>Part 03: Branches</strong></p>
+</section>
+<section id="question-83-hard-find-the-bug" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-83-hard-find-the-bug">Question 83 · Hard · Find the bug</h4>
+<p>Sam builds the website of a small candle shop. <code>main</code> has one commit, A. Sam wants two separate branches, so that Maria can accept one idea and refuse the other. He runs these commands. The lines in parentheses are his edits.</p>
+<pre><code>git switch -c gift-wrap
+(he creates the file gift-wrap.txt)
+git add gift-wrap.txt
+git commit -m "Add gift wrap"
+git switch -c returns-policy
+(he creates the file returns.txt)
+git add returns.txt
+git commit -m "Add the returns policy"
+git switch main
+git log --oneline --graph --all</code></pre>
+<p>He expected this graph:</p>
+<pre><code>* C (returns-policy) Add the returns policy
+| * B (gift-wrap) Add gift wrap
+|/
+* A (HEAD -&gt; main) Start the candle shop</code></pre>
+<ol type="1">
+<li>Write the graph that Git prints.</li>
+<li>Explain why it differs from the graph that Sam expected.</li>
+<li>Maria wants the returns policy and does not want gift wrap. Does one of the three branches have <code>returns.txt</code> without <code>gift-wrap.txt</code>?</li>
+<li>Which command is missing, and at which place?</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-85-contents" aria-controls="callout-85" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-85" class="callout-85-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> Git prints one straight line:</p>
+<pre><code>* C (returns-policy) Add the returns policy
+* B (gift-wrap) Add gift wrap
+* A (HEAD -&gt; main) Start the candle shop</code></pre>
+<p><strong>2.</strong> A new branch is a new pointer at the commit that HEAD is on. When Sam ran <code>git switch -c returns-policy</code>, he was on <code>gift-wrap</code>, at the commit B. So <code>returns-policy</code> started at B, not at A, and the commit C has the parent B. The two branches did not diverge: <code>returns-policy</code> contains everything that <code>gift-wrap</code> contains.</p>
+<p><strong>3.</strong> No.&nbsp;<code>returns-policy</code> contains the commits A, B and C, so it has both files. <code>gift-wrap</code> has only <code>gift-wrap.txt</code>. <code>main</code> has neither file.</p>
+<p><strong>4.</strong> <code>git switch main</code> is missing before <code>git switch -c returns-policy</code>. With it, HEAD is at A, the new branch starts at A, and the graph splits after A. Before you create a branch, check where you are, for example with <code>git branch --show-current</code>.</p>
+</div>
+</div>
+</div>
+<p><strong>Part 04: Merge</strong></p>
+</section>
+<section id="question-84-hard-predict-the-output" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-84-hard-predict-the-output">Question 84 · Hard · Predict the output</h4>
+<p>Maria keeps the plan of her garden in a repository. <code>main</code> has one commit, A. She creates the branch <code>tomatoes</code> at A and makes the commit B on it, with the new file <code>tomatoes.txt</code>. She goes back to <code>main</code>, creates the branch <code>herbs</code> at A, and makes the commit C on it, with the new file <code>herbs.txt</code>. She makes no commit on <code>main</code>. Then, on <code>main</code>, she runs:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> merge tomatoes</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> merge herbs</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Maria says: “I made no commit on <code>main</code>. So both merges are fast-forwards, and the history stays one straight line.”</p>
+<ol type="1">
+<li>Is she right? For each merge, say whether Git makes a fast-forward or a merge commit, and why.</li>
+<li>Write the graph that <code>git log --oneline --graph --all</code> prints after both merges, with the branch names.</li>
+<li>Now she runs <code>git merge tomatoes</code> once more. What does Git do?</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-86-contents" aria-controls="callout-86" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-86" class="callout-86-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> She is right about the first merge only. First merge: <code>main</code> is at A, and <code>tomatoes</code> has B. <code>main</code> has no commit that <code>tomatoes</code> does not have, so Git only moves <code>main</code> forward to B. This is a fast-forward. Second merge: <code>main</code> is now at B. <code>main</code> has B, which <code>herbs</code> does not have. <code>herbs</code> has C, which <code>main</code> does not have. The two branches have diverged, so Git creates a merge commit D with the parents B and C. Maria made no commit on <code>main</code>, but that is not the question that Git asks. Git asks: does <code>main</code> contain a commit that the other branch does not contain? After the first merge, the answer is yes.</p>
+<p><strong>2.</strong> The merge commit is D:</p>
+<pre><code>*   D (HEAD -&gt; main) Merge branch 'herbs'
+|\
+| * C (herbs) Add the herb notes
+* | B (tomatoes) Add the tomato notes
+|/
+* A Start the garden plan</code></pre>
+<p><code>tomatoes</code> still points to B and <code>herbs</code> still points to C. Each merge moved only <code>main</code>. There is no conflict, because the two branches changed different files.</p>
+<p><strong>3.</strong> Nothing changes. Git prints <code>Already up to date.</code>, because <code>main</code> already contains B. Git creates no commit and moves no branch.</p>
+</div>
+</div>
+</div>
+<p><strong>Part 05: Conflicts</strong></p>
+</section>
+<section id="question-85-hard-predict-the-output" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-85-hard-predict-the-output">Question 85 · Hard · Predict the output</h4>
+<p>The file <code>lentil-soup.txt</code> has 14 lines. Maria’s branches <code>main</code> and <code>spicy</code> start from the same commit. After that, each branch gets one commit. The table shows the lines that the two commits changed.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Line</th>
+<th>In the common commit</th>
+<th>On <code>main</code></th>
+<th>On <code>spicy</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>Lentil soup</code></td>
+<td>not changed</td>
+<td><code>Spicy lentil soup</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>1 onion</code></td>
+<td><code>2 onions</code></td>
+<td>not changed</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><code>2 carrots</code></td>
+<td>not changed</td>
+<td><code>3 carrots</code></td>
+</tr>
+<tr class="even">
+<td>9</td>
+<td><code>Chop the onoin.</code></td>
+<td><code>Chop the onion.</code></td>
+<td><code>Chop the onion.</code></td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td><code>Cook for 30 minutes.</code></td>
+<td><code>Cook for 25 minutes.</code></td>
+<td><code>Cook for 40 minutes.</code></td>
+</tr>
+</tbody>
+</table>
+<p>On <code>main</code>, Maria runs <code>git merge spicy</code>.</p>
+<ol type="1">
+<li>At which of these lines does Git write conflict markers? Give the reason for line 1, for lines 4 and 5, for line 9 and for line 13.</li>
+<li>Write lines 4 and 5 as Git leaves them in the file, with the marker lines.</li>
+<li>Maria reads the markers and runs <code>git merge --abort</code>. Then she runs <code>git merge spicy</code> again. She hopes that the conflicts are gone. What happens, and why?</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-87-contents" aria-controls="callout-87" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-87" class="callout-87-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> Git writes markers in two places: at lines 4 and 5, and at line 13.</p>
+<ul>
+<li>Line 1: no markers. Only <code>spicy</code> changed this line, so Git takes <code>Spicy lentil soup</code>.</li>
+<li>Lines 4 and 5: markers. The two branches changed different lines, but the lines are directly next to each other. Git cannot keep the two changes apart.</li>
+<li>Line 9: no markers. Both branches made the same change, so the two changes are equal.</li>
+<li>Line 13: markers. Both branches changed the same line in different ways.</li>
+</ul>
+<p><strong>2.</strong> Git puts the two lines into one block:</p>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+2 onions
+2 carrots
+=======
+1 onion
+3 carrots
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; spicy</code></pre>
+<p>The upper part is the version of <code>main</code>, the branch that HEAD points to. The lower part is the version of <code>spicy</code>. To keep both changes, Maria writes <code>2 onions</code> and <code>3 carrots</code> and deletes the three marker lines. She also resolves line 13. Then she runs <code>git add lentil-soup.txt</code> and <code>git commit</code>.</p>
+<p><strong>3.</strong> Git stops again, with the same markers at the same lines. <code>git merge --abort</code> only goes back to the state before the merge. The two commits did not change, so Git compares the same lines and gets the same result. A conflict goes away only when a person decides what the lines must say.</p>
+</div>
+</div>
+</div>
+<p><strong>Part 07: Publish on GitHub</strong></p>
+</section>
+<section id="question-86-hard-find-the-bug" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-86-hard-find-the-bug">Question 86 · Hard · Find the bug</h4>
+<p>Sam wants to put the page of his film club on GitHub. On the GitHub website, he created an empty repository named <code>film-club</code>. Then he works in his project folder. The lines that start with <code>$</code> are his commands. The line in parentheses is an edit. The other lines are what Git prints (shortened).</p>
+<pre><code>$ git init -b main
+$ git add .
+$ git commit -m "Start the film club page"
+$ git push -u origin main
+fatal: 'origin' does not appear to be a git repository
+$ git remote add origin https://github.com/YOUR-USERNAME/film-club.git
+$ git push -u main origin
+error: src refspec origin does not match any
+$ git push -u origin main
+ * [new branch]      main -&gt; main
+$ git switch -c festival
+(he creates the file festival.txt)
+$ git add festival.txt
+$ git commit -m "Add the festival page"
+$ git push -u origin main
+Everything up-to-date</code></pre>
+<p>Sam thinks that the festival page is on GitHub now.</p>
+<ol type="1">
+<li>Explain the first error. Why did the same command work later?</li>
+<li>Explain the second error. Which rule about the words after <code>git push -u</code> did Sam break?</li>
+<li>Is Sam right about the festival page? Which commits does GitHub have after the last command? Write the command that Sam needs.</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-88-contents" aria-controls="callout-88" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-88" class="callout-88-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> <code>origin</code> is not a special Git word. It is a short name for an address, and the name exists only after <code>git remote add origin</code> with the address. At the first push, no address had this name, so Git did not know where to upload. After <code>git remote add</code>, the same push command worked.</p>
+<p><strong>2.</strong> After <code>git push -u</code>, the first word is the remote and the second word is the branch. Sam wrote them in the wrong order. Git looked for a remote named <code>main</code> and for a branch named <code>origin</code>. The message says that Git found nothing with the name <code>origin</code> to upload.</p>
+<p><strong>3.</strong> He is not right. The last word of <code>git push -u origin main</code> says which branch Git uploads: <code>main</code>. It is not “the branch that I am on”. <code>main</code> did not change since the push before, so Git answers <code>Everything up-to-date</code>. GitHub has one commit, “Start the film club page”. The commit “Add the festival page” is on the branch <code>festival</code>, and it is only on Sam’s computer. Sam needs <code>git push -u origin festival</code>.</p>
+</div>
+</div>
+</div>
+<p><strong>Part 08: Fork-based collaboration</strong></p>
+</section>
+<section id="question-87-hard-scenario" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-87-hard-scenario">Question 87 · Hard · Scenario</h4>
+<p>Maria has the public repository <code>running-routes</code> on GitHub. Sam has no write access to it. He forks it, clones his fork, and adds Maria’s repository as the remote <code>upstream</code>. Then he works in a hurry:</p>
+<ul>
+<li>Sam commits a new file directly on his <code>main</code>. This is the commit S. He runs <code>git push origin main</code>. Then he opens a pull request from the <code>main</code> of his fork into Maria’s <code>main</code>.</li>
+<li>On the same day, Maria pushes a commit of her own to her <code>main</code>. This is the commit T. She has not looked at the pull request yet.</li>
+<li>Monday: Sam wants Maria’s newest work. He runs <code>git pull --ff-only upstream main</code>. Git stops. Its last line is <code>fatal: Not possible to fast-forward, aborting.</code></li>
+<li>Tuesday: Maria clicks Merge pull request. Sam runs the same command again. Now Git prints <code>Fast-forward</code>.</li>
+</ul>
+<ol type="1">
+<li>Why did Git stop on Monday? Use the commits S and T in your answer.</li>
+<li>Sam made no commit between Monday and Tuesday. Why does the same command work on Tuesday?</li>
+<li>After the pull on Tuesday, is the <code>main</code> of Sam’s fork up to date? If not, what does Sam run?</li>
+<li>Which habit would have made the pull work on Monday too? Explain why.</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-89-contents" aria-controls="callout-89" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-89" class="callout-89-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> <code>--ff-only</code> allows only one thing: Git moves the branch pointer forward. That is possible only when Sam’s <code>main</code> has no commit that Maria’s <code>main</code> does not have. On Monday, Sam’s <code>main</code> has S, and Maria’s <code>main</code> does not have it. Maria’s <code>main</code> has T, and Sam’s <code>main</code> does not have it. The two branches have diverged, so Git stops and changes nothing.</p>
+<p><strong>2.</strong> Merge pull request created a merge commit on Maria’s <code>main</code>. Its parents are T and S. So Maria’s <code>main</code> now contains S. Sam’s <code>main</code> is still at S, and it has no commit that Maria’s <code>main</code> does not have. Git can move Sam’s <code>main</code> forward from S to the merge commit.</p>
+<p><strong>3.</strong> No.&nbsp;The pull changed only the <code>main</code> on Sam’s computer. The <code>main</code> of his fork is still at S. Sam runs <code>git push origin main</code>, or he clicks Sync fork on GitHub.</p>
+<p><strong>4.</strong> Make each change on a branch, not on <code>main</code>. For example: <code>git switch -c river-path</code>, commit there, push that branch to the fork, and open the pull request from that branch. Then Sam’s <code>main</code> never gets a commit of its own, so it never has a commit that Maria’s <code>main</code> does not have. A pull from <code>upstream</code> is then always a fast-forward, also on Monday.</p>
+</div>
+</div>
+</div>
+<p><strong>Part 09: Applying Git to AI-assisted projects</strong></p>
+</section>
+<section id="question-88-hard-scenario" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-88-hard-scenario">Question 88 · Hard · Scenario</h4>
+<p>Maria has a website for her podcast. She asked Claude Code: “Add a page where listeners can suggest a topic.” Claude Code answered: “Done. I made the change on a new branch and committed it. I did not push anything.” Maria checks. (The hint lines of Git are left out.)</p>
+<pre><code>$ git branch
+* main
+$ git log --oneline
+2e0dcbc (HEAD -&gt; main, origin/main) Add topic form, change colors, rewrite about page
+c9ee4e7 Start the podcast website
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes not staged for commit:
+    modified:   episodes.html</code></pre>
+<ol type="1">
+<li>Find four things in this output that do not agree with Claude Code’s answer, or with the habits for work with an AI tool. For each one, name the part of the output that shows it.</li>
+<li>Which command shows Maria what changed in <code>episodes.html</code>?</li>
+<li>Maria wants every later session to follow her rules. This must also work for Sam, who makes the podcast with her and has a clone of the repository. Where does she write the rules? Write them in two or three lines, and say why this place is better than the request.</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-90-contents" aria-controls="callout-90" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-90" class="callout-90-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> The four things:</p>
+<ul>
+<li>There is no new branch. <code>git branch</code> lists only <code>main</code>, and the new commit has the label <code>HEAD -&gt; main</code>. Claude Code committed on <code>main</code>.</li>
+<li>The commit is pushed. The label <code>origin/main</code> is at the new commit, and <code>git status</code> says that <code>main</code> is up to date with <code>origin/main</code>. GitHub already has the commit, and no person reviewed it first.</li>
+<li>The commit is not small. Its message names three changes: the topic form, the colors and the about page. Maria asked only for the form. One commit now holds all three changes, so no earlier version has the form with the old colors.</li>
+<li>One edit is not committed, and the answer did not name it: <code>git status</code> lists <code>episodes.html</code> under “Changes not staged for commit”.</li>
+</ul>
+<p><strong>2.</strong> <code>git diff</code>. It shows the edits that are not staged, line by line.</p>
+<p><strong>3.</strong> She writes the rules in the file <code>CLAUDE.md</code> in the project folder, and she commits the file. For example:</p>
+<pre><code>- Do all work on a new branch. Do not commit on main.
+- Change only what I ask for. Make one commit for one change.
+- Ask me before every push.</code></pre>
+<p>Claude Code reads <code>CLAUDE.md</code> at the start of every session, so the rules apply to every request. A rule in the request works for that request only, and Maria must remember it each time. Because the file is committed, Sam gets it with his next pull, and his sessions read the same rules. Maria still checks with <code>git status</code>, <code>git diff</code> and <code>git log --oneline</code>: she stays responsible for the history.</p>
+</div>
+</div>
+</div>
+<p><strong>Part 10: Worktrees and parallel AI agents</strong></p>
+</section>
+<section id="question-89-hard-scenario" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-89-hard-scenario">Question 89 · Hard · Scenario</h4>
+<p>Maria’s project folder is <code>quiz-night</code>. An AI agent worked in the worktree <code>../quiz-night-music</code>, on the branch <code>music-round</code>. There, the agent made two commits that changed <code>music.txt</code>. It also added a line to <code>rounds.txt</code>, and it did not commit this line. Maria thinks that the task is done. She deletes the folder <code>quiz-night-music</code> in Finder. Then she runs two commands in <code>quiz-night</code>:</p>
+<pre><code>$ git worktree list
+/Users/maria/quiz-night        a6e5e62 [main]
+/Users/maria/quiz-night-music  83a1690 [music-round] prunable
+$ git switch music-round
+fatal: 'music-round' is already used by worktree at '/Users/maria/quiz-night-music'</code></pre>
+<ol type="1">
+<li>Which part of the agent’s work is lost? Which part is not lost? Explain where each part was.</li>
+<li>The folder is gone. Why does Git still list it, and why does Git refuse the switch? Which command solves both?</li>
+<li>How does Maria bring the two commits into <code>main</code>? Does she need the deleted folder for that?</li>
+<li>Which Git command should she have used in place of Finder? What would that command have answered here, and why is that answer useful?</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-91-contents" aria-controls="callout-91" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-91" class="callout-91-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> The line in <code>rounds.txt</code> is lost. It was not committed, so it was only in the files of the folder <code>quiz-night-music</code>. The two commits are not lost. All worktrees share one history, and this history is in the <code>.git</code> folder of <code>quiz-night</code>. <code>git log --oneline music-round</code> still lists both commits.</p>
+<p><strong>2.</strong> Git keeps a record of each worktree. Maria deleted the folder without Git, so the record is still there. The word <code>prunable</code> means that the folder of this record is missing. For Git, <code>music-round</code> is still checked out in that worktree, and a branch can be checked out in only one worktree at a time. <code>git worktree prune</code> makes Git forget the worktree. After that, the list has one line, and the switch works.</p>
+<p><strong>3.</strong> In <code>quiz-night</code>, on <code>main</code>, she runs <code>git merge music-round</code>. <code>main</code> has no new commits, so the merge is a fast-forward. She does not need the folder. A merge works with commits, and the commits are in the shared history. After the merge and <code>git worktree prune</code>, she can delete the branch with <code>git branch -d music-round</code>.</p>
+<p><strong>4.</strong> <code>git worktree remove ../quiz-night-music</code>. Here, Git would have refused, because the folder had a change that was not committed. This refusal is a warning: Maria would have learned that the agent left work that was not saved. She could have committed the line first, and then removed the worktree.</p>
+</div>
+</div>
+</div>
+<p><strong>Part 11: Read and draw the commit graph</strong></p>
+</section>
+<section id="question-90-hard-short-answer" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-90-hard-short-answer">Question 90 · Hard · Short answer</h4>
+<p>Sam works on the class schedule of a yoga studio. He runs <code>git fetch</code> and then <code>git log --oneline --graph --all</code>:</p>
+<pre><code>* H (HEAD -&gt; main) Add the room list
+*   G (origin/main) Merge branch 'prices'
+|\
+| * F (prices) Add the price list
+* | E (teachers) Add the Tuesday classes
+|/
+| * D (weekend) Add the Sunday class
+| * C (origin/weekend) Add the Saturday class
+|/
+* B Add the Monday classes
+* A Start the class schedule</code></pre>
+<ol type="1">
+<li>Which commits are on Sam’s computer only, and not on GitHub? How does the graph show it?</li>
+<li>A classmate says: “The parent of F is D, because D is the next commit below F in the same column.” Is the classmate right? What is the parent of F?</li>
+<li>Which of the branches <code>prices</code>, <code>teachers</code> and <code>weekend</code> are merged into <code>main</code>? Explain each answer.</li>
+<li>Sam is on <code>main</code> and runs <code>git merge weekend</code>. Does Git make a fast-forward or a merge commit? Which commit is the last common commit of the two branches?</li>
+<li>In place of that, Sam runs <code>git switch teachers</code> and then <code>git merge main</code>. Does Git make a fast-forward or a merge commit? Where is <code>teachers</code> after that?</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-92-contents" aria-controls="callout-92" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-92" class="callout-92-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>1.</strong> H and D. H is above <code>origin/main</code>, which is at G. D is above <code>origin/weekend</code>, which is at C. On GitHub, <code>main</code> ends at G and <code>weekend</code> ends at C.</p>
+<p><strong>2.</strong> The classmate is not right. The parent of F is B. A column is not a branch, and it does not show the parents. The lines show them. Below F, the row <code>|/</code> says that the line of F joins the left line. The left line passes the rows of D and C and reaches B. The commits E, F and C all have the parent B.</p>
+<p><strong>3.</strong> <code>prices</code> is merged. From <code>main</code> at H, follow the lines down: H, then G. G is a merge commit, and one of its two lines goes to F, the commit of <code>prices</code>. <code>teachers</code> is merged too. It points to E, and the other line from G goes to E. This branch has no commit of its own, so the graph shows only its name, at a commit of <code>main</code>. <code>weekend</code> is not merged. No line goes from <code>main</code> down to D or to C.</p>
+<p><strong>4.</strong> A merge commit. <code>main</code> has the commits E, F, G and H, which <code>weekend</code> does not have. <code>weekend</code> has C and D, which <code>main</code> does not have. The last common commit is B.</p>
+<p><strong>5.</strong> A fast-forward. <code>teachers</code> is at E, and it has no commit that <code>main</code> does not have. Git moves the name <code>teachers</code> forward from E to H and creates no commit.</p>
+</div>
+</div>
+</div>
+<p><strong>Part 12: A shared repository for a small team</strong></p>
+</section>
+<section id="question-91-hard-long-answer" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-91-hard-long-answer">Question 91 · Hard · Long answer</h4>
+<p>Maria owns the repository of a class project. Sam and a third student are collaborators. One night, an AI agent that Sam started pushes a commit directly to <code>main</code> on GitHub. In the morning, the website of the project does not work. Three statements follow:</p>
+<ul>
+<li>Sam: “It is not my fault. The agent did it.”</li>
+<li>The third student: “The agent is not a collaborator. GitHub should have refused its push.”</li>
+<li>Maria: “Last week I wrote the rule ‘Never push to main’ into <code>CLAUDE.md</code> on my laptop. So this cannot happen.”</li>
+</ul>
+<p>Explain what is wrong with each of the three statements. Then describe three changes that protect <code>main</code>: one for the agents, one on GitHub, and one in the way the team works. Which of the three changes still protects <code>main</code> when an agent does not follow its rules?</p>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-93-contents" aria-controls="callout-93" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-93" class="callout-93-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Sam: the person who started the agent is responsible for what the agent does. The agent does the typing. Sam stays responsible for what goes into the history.</p>
+<p>The third student: an agent uses the permission of the person who started it. Sam is a collaborator, so Sam can push to <code>main</code>, and his agent can do the same. For GitHub, the push is a push by Sam.</p>
+<p>Maria: Claude Code reads the file <code>CLAUDE.md</code> of the project folder in which it runs. Maria’s rule was only on her laptop. She did not commit and push the file, so Sam’s folder never got the rule, and Sam’s agent never read it.</p>
+<p>The three changes:</p>
+<ol type="1">
+<li>For the agents: write the Git rules in <code>CLAUDE.md</code>, commit the file and push it. Each teammate pulls. Then the agent of each teammate reads the same rules.</li>
+<li>On GitHub: Maria, the owner, adds a ruleset for <code>main</code>. Then GitHub accepts changes to <code>main</code> only from a pull request, and it refuses a force push. For a private repository, this needs a paid plan.</li>
+<li>In the team: one short branch and one pull request for each task. A teammate reads the change before it is merged.</li>
+</ol>
+<p>Only the ruleset still protects <code>main</code> when an agent does not follow its rules. A rule in <code>CLAUDE.md</code> tells the agent what to do, but the agent keeps Sam’s permission to push. A review happens only when the change arrives as a pull request. With the ruleset, GitHub itself refuses the direct push, whoever sends it.</p>
+<p>A good answer includes these four ideas:</p>
+<ul>
+<li>An agent uses the permission of the person who started it.</li>
+<li>A rule reaches the teammates only when it is committed.</li>
+<li>A rule that the agent reads is different from a setting that GitHub enforces.</li>
+<li>A person stays responsible.</li>
+</ul>
+</div>
+</div>
+</div>
+<p><strong>Part 13: .gitignore: files that Git must not save</strong></p>
+</section>
+<section id="question-92-hard-compare" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-92-hard-compare">Question 92 · Hard · Compare</h4>
+<p>Sam’s project <code>honey-shop</code> has several commits, and it has no <code>.gitignore</code> file. A program in the project needs a secret key. Sam creates the file <code>.env</code> with the line <code>MAIL_API_KEY=</code> and his real key. Then his AI tool runs <code>git add .</code>. Compare three cases:</p>
+<ul>
+<li>Case A: Sam reads <code>git status</code> directly after <code>git add .</code>. Nothing is committed.</li>
+<li>Case B: The AI tool also ran <code>git commit</code>. Nothing is pushed.</li>
+<li>Case C: The AI tool also ran <code>git push</code>. The repository on GitHub is public.</li>
+</ul>
+<p>For each case, say where the key is now, who can read it, and what Sam does. In which cases does Sam replace the key with a new one? Explain.</p>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-94-contents" aria-controls="callout-94" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-94" class="callout-94-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>Case A.</strong> The key is in the working copy and in the staging area. It is in no commit, and it is only on Sam’s computer. <code>git status</code> lists <code>.env</code> under “Changes to be committed”. Sam takes the file out of the staging area with <code>git restore --staged .env</code>. The file stays in the folder. Then he creates the file <code>.gitignore</code> with the line <code>.env</code>. He checks that <code>git status</code> no longer lists <code>.env</code>, and he stages <code>.gitignore</code>. Now he can commit. He does not need a new key: the key was never in a commit.</p>
+<p><strong>Case B.</strong> The key is in a commit, so it is in the history on Sam’s computer. Nobody else can read it yet. A line in <code>.gitignore</code> is not enough now, because Git already tracks the file. Sam writes <code>.env</code> into <code>.gitignore</code>. Then he runs <code>git rm --cached .env</code> and <code>git add .gitignore</code>, and he commits. The new commit has no <code>.env</code>, but the older commit still has the key. <code>git push</code> uploads every commit of the branch, also the older one. So Sam replaces the key before he pushes: he deletes the old key on the website of the service and creates a new one. The new key goes into <code>.env</code>, which Git now ignores.</p>
+<p><strong>Case C.</strong> The key is on GitHub, in a public repository. Everyone can read it, and programs that search GitHub for keys can find it within minutes. First, Sam replaces the key on the website of the service. This is the only step that really helps, because somebody may already have a copy. Then he does the Git steps of case B and pushes.</p>
+<p>Sam replaces the key in case C, at once, and in case B, before the push. In case A he does not need to. The rule behind the three cases: a staged file can be taken back, a commit stays in the history, and a pushed commit may already be copied.</p>
+</div>
+</div>
+</div>
+<p><strong>Parts 03, 04, 05, 07, 09 and 12</strong></p>
+</section>
+<section id="question-93-hard-ordering" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-93-hard-ordering">Question 93 · Hard · Ordering</h4>
+<p>Maria and Sam share one repository for the website of the astronomy club. Both are collaborators. In the file <code>meetings.txt</code>, one line says <code>Meetings: Tuesdays at 7 PM</code>.</p>
+<p>Sam asked Claude Code for a change on the new branch <code>telescope-night</code>. The branch has one commit, which is only on Sam’s computer. The commit changed the line to <code>Meetings: Tuesdays at 7 PM, telescope night on Fridays</code>. In the meantime, Maria merged another pull request on GitHub. It changed the same line to <code>Meetings: Tuesdays at 6 PM</code>. Sam’s computer does not have that commit yet.</p>
+<p>Sam wants his branch to contain Maria’s change before he opens his pull request. Put the steps in the right order. One step must not be done at all: say which one, and why.</p>
+<ol type="a">
+<li><code>git push -u origin telescope-night</code></li>
+<li><code>git merge main</code></li>
+<li><code>git switch main</code></li>
+<li><code>git pull</code></li>
+<li><code>git switch telescope-night</code></li>
+<li>Edit <code>meetings.txt</code>: write the final line and delete the three marker lines</li>
+<li><code>git add meetings.txt</code></li>
+<li><code>git commit</code></li>
+<li><code>gh pr create</code></li>
+<li>Maria reads the change and merges the pull request on GitHub</li>
+<li><code>git push --force origin main</code></li>
+</ol>
+<p>Then answer three questions:</p>
+<ol type="1">
+<li>Suppose that Sam leaves out the steps c and d.&nbsp;He stays on <code>telescope-night</code> and runs <code>git merge main</code> at once. What does Git print, and why?</li>
+<li>At step b, Git stops with a conflict. On which branch is Sam? Whose line is between <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> and <code>=======</code>?</li>
+<li>Claude Code offers to do step f.&nbsp;What does Sam do before step g?</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-95-contents" aria-controls="callout-95" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-95" class="callout-95-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The order is c, d, e, b, f, g, h, a, i, j. Sam gets the newest <code>main</code> (c, d). He goes back to his branch and merges <code>main</code> into it (e, b). He resolves the conflict and finishes the merge (f, g, h). He pushes the branch and opens the pull request (a, i). Maria reviews and merges (j). After that, Sam runs <code>git switch main</code> and <code>git pull</code> again.</p>
+<p>Step k must not be done. <code>git push --force origin main</code> replaces <code>main</code> on GitHub with the <code>main</code> of Sam’s computer. If Sam’s <code>main</code> is older, as it is before step d, Maria’s merged change is no longer in <code>main</code> on GitHub. Sam’s change reaches <code>main</code> through the pull request, so he never needs to push <code>main</code>.</p>
+<p><strong>1.</strong> Git prints <code>Already up to date.</code> The name <code>main</code> on Sam’s computer is his local <code>main</code>. Without the pull, it does not have Maria’s commit. The branch <code>telescope-night</code> started from that <code>main</code>, so it already contains everything in it. Git has nothing to merge.</p>
+<p><strong>2.</strong> Sam is on <code>telescope-night</code>: he runs <code>git merge</code> on the branch that receives the work. HEAD is the checked-out branch, so the line between <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> and <code>=======</code> is the line of <code>telescope-night</code>, with the telescope night. The line between <code>=======</code> and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</code> is Maria’s line, with 6 PM. A good final line is <code>Meetings: Tuesdays at 6 PM, telescope night on Fridays</code>.</p>
+<p><strong>3.</strong> He reads the file. He checks that the final line says what the team wants, and that all three marker lines are deleted. Git accepts whatever is in the file when he runs <code>git add</code>. The AI tool did the edit, but Sam stays responsible for what goes into the history.</p>
+</div>
+</div>
+</div>
+<p><strong>Parts 02, 09 and 13</strong></p>
+</section>
+<section id="question-94-hard-write-the-command" class="level4 unnumbered unlisted">
+<h4 class="unnumbered unlisted anchored" data-anchor-id="question-94-hard-write-the-command">Question 94 · Hard · Write the command</h4>
+<p>Maria’s repository <code>team-shirts</code> holds the order page for the shirts of her running team. She is on the branch <code>order-form</code>. In one session, she gave an AI tool two tasks: add an order form, and update the size table. The tool also created the file <code>.env</code>, with a secret key for a mail service. The project has no <code>.gitignore</code> file. The tool stopped before it made a commit. <code>git status</code> prints (the hint lines are left out):</p>
+<pre><code>On branch order-form
+Changes to be committed:
+    modified:   order.html
+    modified:   sizes.html
+
+Changes not staged for commit:
+    modified:   sizes.css
+
+Untracked files:
+    .env
+    thanks.html</code></pre>
+<p>The order form is in <code>order.html</code> and <code>thanks.html</code>. The size table is in <code>sizes.html</code> and <code>sizes.css</code>.</p>
+<p>Maria wants three things:</p>
+<ul>
+<li>one commit for the order form</li>
+<li>one commit for the size table</li>
+<li>a <code>.env</code> file that no commit can contain, also not after a later <code>git add .</code></li>
+</ul>
+<p>Write the commands in order, and say where Maria creates a file by hand. Then answer:</p>
+<ol type="1">
+<li>Why does she not run <code>git add .</code> and <code>git commit</code> now?</li>
+<li>Which command does she run before each commit, to check what the commit will contain?</li>
+</ol>
+<div class="yr-answer callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-96-contents" aria-controls="callout-96" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Suggested answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-96" class="callout-96-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>First the two commits:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> restore <span class="at">--staged</span> sizes.html</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add thanks.html</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Add the order form"</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add sizes.html sizes.css</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Update the size table"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>git restore --staged sizes.html</code> takes the file out of the staging area and keeps the edit in the working copy. After <code>git add thanks.html</code>, the staging area holds <code>order.html</code> and <code>thanks.html</code>, which is the order form. The second commit gets the two files of the size table.</p>
+<p>Then Maria creates the file <code>.gitignore</code> by hand, with the one line <code>.env</code>. She runs:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> status</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> add .gitignore</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> commit <span class="at">-m</span> <span class="st">"Ignore the .env file"</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p><code>git status</code> must list <code>.gitignore</code> and must not list <code>.env</code>. From now on, <code>git add .</code> skips <code>.env</code>. Another correct order is to create and commit <code>.gitignore</code> first, and to make the two other commits after that.</p>
+<p><strong>1.</strong> <code>git add .</code> stages every file in the folder that Git does not ignore. That includes <code>.env</code>, so the commit would save the secret key in the history. It also puts the two tasks into one commit. A good commit holds one meaningful change. With two commits, Maria can read and judge each task separately.</p>
+<p><strong>2.</strong> <code>git diff --staged</code>. It compares the staging area with the last commit, so it shows what the next commit will contain. <code>git status</code> also helps: it lists the staged files under “Changes to be committed”.</p>
 </div>
 </div>
 </div>
